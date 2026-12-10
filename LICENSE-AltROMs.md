@@ -22,6 +22,11 @@ MIT License の対象外です。詳細は [`LICENSE-Shinonome.md`](LICENSE-Shin
 [`LICENSE-MIT.md`](assets/altroms/LICENSE-MIT.md) /
 [`LICENSE-FONT.md`](assets/altroms/LICENSE-FONT.md) を参照してください。
 
+同梱の `assets/altroms/LICENSE-FONT.md` の第 4 節に写した上流のライセンス文（原文の写し）は、
+MIT License の対象外です。同ファイル冒頭の「それ以外はすべて本プロジェクトの成果物で、
+MIT License (LICENSE) の対象です」（英文の「Everything else in the repository is this project's
+own work under the MIT License」）は、この写しを除いて読んでください。
+
 ## 同梱ファイル
 
 ROM 本体と併せて、次の文書を `assets/altroms/` に同梱しています。`LICENSE`・

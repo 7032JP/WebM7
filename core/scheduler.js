@@ -128,7 +128,7 @@ export class Scheduler {
     }
 
     /** Register (or replace) a repeating event. */
-    addEvent(name, periodUs, handler) {
+    setRepeatingEvent(name, periodUs, handler) {
         this.removeEvent(name);
         const evt = new PeriodicEvent(name, periodUs, handler, this);
         this.events.push(evt);
