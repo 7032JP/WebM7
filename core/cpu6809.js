@@ -762,56 +762,61 @@ export class CPU6809 {
         return result;
     }
 
-    // LSR 8-bit (logical shift right)
+    // LSR 8-bit: every bit moves one place to the right and bit 7 becomes 0.
+    // Bit 0 drops into the carry; N is always 0 afterwards; V and H stay.
     opLSR8(val) {
-        this.cc &= ~(CC_N | CC_Z | CC_C);
-        if (val & 0x01) this.cc |= CC_C;
-        const result = (val >> 1) & 0xFF;
-        if (result === 0) this.cc |= CC_Z;
+        const result = val >> 1 & 0x7F;
+        const flags = (val & 0x01 ? CC_C : 0)
+            | (result === 0 ? CC_Z : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_C)) | flags;
         return result;
     }
 
-    // ROR 8-bit (rotate right through carry)
+    // ROR 8-bit: the nine bits C:val turn one place to the right.
+    // The carry enters at bit 7 and bit 0 leaves into the carry; V and H stay.
     opROR8(val) {
-        const oldC = (this.cc & CC_C) ? 0x80 : 0;
-        this.cc &= ~(CC_N | CC_Z | CC_C);
-        if (val & 0x01) this.cc |= CC_C;
-        const result = ((val >> 1) | oldC) & 0xFF;
-        if (result & 0x80) this.cc |= CC_N;
-        if (result === 0) this.cc |= CC_Z;
+        const result = ((this.cc & CC_C) << 7 | val >> 1) & 0xFF;
+        const flags = (val & 0x01 ? CC_C : 0)
+            | (result & 0x80 ? CC_N : 0)
+            | (result === 0 ? CC_Z : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_C)) | flags;
         return result;
     }
 
-    // ASR 8-bit (arithmetic shift right)
+    // ASR 8-bit: a signed halving. The sign bit is copied into the vacated
+    // bit 7 and bit 0 drops into the carry; V and H stay.
     opASR8(val) {
-        this.cc &= ~(CC_N | CC_Z | CC_C);
-        if (val & 0x01) this.cc |= CC_C;
-        const result = ((val >> 1) | (val & 0x80)) & 0xFF;
-        if (result & 0x80) this.cc |= CC_N;
-        if (result === 0) this.cc |= CC_Z;
+        const result = (val & 0x80 | val >> 1) & 0xFF;
+        const flags = (val & 0x01 ? CC_C : 0)
+            | (result & 0x80 ? CC_N : 0)
+            | (result === 0 ? CC_Z : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_C)) | flags;
         return result;
     }
 
-    // ASL/LSL 8-bit (arithmetic/logical shift left)
+    // ASL/LSL 8-bit: every bit moves one place to the left and bit 0 becomes 0.
+    // Bit 7 leaves into the carry; V tells whether the sign bit changed
+    // (old bit 7 differs from old bit 6); H stays.
     opASL8(val) {
-        const result = (val << 1) & 0xFF;
-        this.cc &= ~(CC_N | CC_Z | CC_V | CC_C);
-        if (val & 0x80) this.cc |= CC_C;
-        if (result & 0x80) this.cc |= CC_N;
-        if (result === 0) this.cc |= CC_Z;
-        if ((val ^ result) & 0x80) this.cc |= CC_V;
+        const result = val << 1 & 0xFF;
+        const flags = (val & 0x80 ? CC_C : 0)
+            | (result & 0x80 ? CC_N : 0)
+            | (result === 0 ? CC_Z : 0)
+            | ((val ^ result) & 0x80 ? CC_V : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_V | CC_C)) | flags;
         return result;
     }
 
-    // ROL 8-bit (rotate left through carry)
+    // ROL 8-bit: the nine bits val:C turn one place to the left.
+    // The carry enters at bit 0 and bit 7 leaves into the carry; V tells
+    // whether the sign bit changed; H stays.
     opROL8(val) {
-        const oldC = (this.cc & CC_C) ? 1 : 0;
-        const result = ((val << 1) | oldC) & 0xFF;
-        this.cc &= ~(CC_N | CC_Z | CC_V | CC_C);
-        if (val & 0x80) this.cc |= CC_C;
-        if (result & 0x80) this.cc |= CC_N;
-        if (result === 0) this.cc |= CC_Z;
-        if ((val ^ result) & 0x80) this.cc |= CC_V;
+        const result = (val << 1 | this.cc & CC_C) & 0xFF;
+        const flags = (val & 0x80 ? CC_C : 0)
+            | (result & 0x80 ? CC_N : 0)
+            | (result === 0 ? CC_Z : 0)
+            | ((val ^ result) & 0x80 ? CC_V : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_V | CC_C)) | flags;
         return result;
     }
 
@@ -849,23 +854,22 @@ export class CPU6809 {
         return 0;
     }
 
-    // DAA: after a BCD addition, add $06 when H is set
-    // or the low digit is above 9, and $60 when C is set or A is above $99.
-    // C becomes 1 on a carry out and otherwise keeps its value; N and Z
-    // follow the result; H is unchanged; V is cleared.
+    // DAA: turns A, the binary sum of two packed BCD bytes, back into BCD.
+    // The low digit needs +6 when the addition produced a half carry or left a
+    // digit above 9. The high digit needs +6 (that is, +$60) when the decimal
+    // sum reached 100: the addition already carried out, or A itself reads
+    // above 99. That second case is also the carry the program sees.
+    // N and Z follow the new A; V is cleared; H is left alone.
     decimalAdjustA() {
-        const low = this.a & 0x0F;
-        const high = this.a >> 4;
-        const fixLow = (this.cc & CC_H) !== 0 || low > 9;
-        const fixHigh = (this.cc & CC_C) !== 0 || high > 9 || (high > 8 && low > 9);
-        const result = (this.a + (fixLow ? 0x06 : 0) + (fixHigh ? 0x60 : 0)) & 0xFF;
-        // The high digit is corrected exactly when the BCD sum went past 99.
-        let flags = this.cc & ~(CC_N | CC_Z | CC_V | CC_C);
-        if (fixHigh) flags |= CC_C;
-        if (result >= 0x80) flags |= CC_N;
-        if (result === 0) flags |= CC_Z;
+        const a = this.a;
+        const lowFix = (this.cc & CC_H) || (a & 0x0F) > 0x09 ? 0x06 : 0x00;
+        const overHundred = (this.cc & CC_C) !== 0 || a > 0x99;
+        const result = (a + (overHundred ? 0x60 | lowFix : lowFix)) & 0xFF;
+        const flags = (overHundred ? CC_C : 0)
+            | (result & 0x80 ? CC_N : 0)
+            | (result === 0 ? CC_Z : 0);
+        this.cc = (this.cc & ~(CC_N | CC_Z | CC_V | CC_C)) | flags;
         this.a = result;
-        this.cc = flags;
     }
 
     // MUL - A * B -> D (unsigned)
@@ -998,7 +1002,7 @@ export class CPU6809 {
 // =============================================================================
 // Page 1 instructions ($00-$FF): one function per opcode, called as
 // PAGE1_OPS[opcode](cpu) after _execPage1 has set the base cycle count.
-// An opcode without an instruction runs PAGE1_UNDEFINED.
+// An undefined opcode runs PAGE1_UNDEFINED.
 // =============================================================================
 
 const PAGE1_OPS = new Array(256);
@@ -1419,7 +1423,6 @@ PAGE1_OPS[0x84] = (cpu) => { cpu.a = cpu.opAND8(cpu.a, cpu.fetchByte()); };
 PAGE1_OPS[0x85] = (cpu) => { cpu.opBIT8(cpu.a, cpu.fetchByte()); };
 // LDA imm
 PAGE1_OPS[0x86] = (cpu) => { cpu.a = cpu.opLD8(cpu.fetchByte()); };
-// 0x87: no instruction
 // EORA imm
 PAGE1_OPS[0x88] = (cpu) => { cpu.a = cpu.opEOR8(cpu.a, cpu.fetchByte()); };
 // ADCA imm
@@ -1438,7 +1441,6 @@ PAGE1_OPS[0x8D] = (cpu) => {
 };
 // LDX imm
 PAGE1_OPS[0x8E] = (cpu) => { cpu.x = cpu.opLD16(cpu.fetchWord()); };
-// 0x8F: no instruction
 
 // -----------------------------------------------------------------
 // $90-$9F: Direct addressing
@@ -1577,7 +1579,6 @@ PAGE1_OPS[0xC4] = (cpu) => { cpu.b = cpu.opAND8(cpu.b, cpu.fetchByte()); };
 PAGE1_OPS[0xC5] = (cpu) => { cpu.opBIT8(cpu.b, cpu.fetchByte()); };
 // LDB imm
 PAGE1_OPS[0xC6] = (cpu) => { cpu.b = cpu.opLD8(cpu.fetchByte()); };
-// 0xC7: no instruction
 // EORB imm
 PAGE1_OPS[0xC8] = (cpu) => { cpu.b = cpu.opEOR8(cpu.b, cpu.fetchByte()); };
 // ADCB imm
@@ -1588,10 +1589,8 @@ PAGE1_OPS[0xCA] = (cpu) => { cpu.b = cpu.opOR8(cpu.b, cpu.fetchByte()); };
 PAGE1_OPS[0xCB] = (cpu) => { cpu.b = cpu.opADD8(cpu.b, cpu.fetchByte()); };
 // LDD imm
 PAGE1_OPS[0xCC] = (cpu) => { cpu.d = cpu.opLD16(cpu.fetchWord()); };
-// 0xCD: illegal
 // LDU imm
 PAGE1_OPS[0xCE] = (cpu) => { cpu.u = cpu.opLD16(cpu.fetchWord()); };
-// 0xCF: no instruction
 
 // -----------------------------------------------------------------
 // $D0-$DF: Direct addressing
@@ -1701,7 +1700,7 @@ PAGE1_OPS[0xFE] = (cpu) => { const a = cpu.addrExtended(); cpu.u = cpu.opLD16(cp
 // STU ext
 PAGE1_OPS[0xFF] = (cpu) => { const a = cpu.addrExtended(); const v = cpu.opST16(cpu.u); cpu.write16(a, v); };
 
-// Illegal/undefined opcode fallback
+// Undefined opcode fallback
 const PAGE1_UNDEFINED = (cpu) => { cpu.instrCycles = 2; };
 
 for (let op = 0; op < 256; op++) {

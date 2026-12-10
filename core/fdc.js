@@ -1166,8 +1166,8 @@ export class FDC {
 
     /**
      * True while step() has nothing to do but turn the disk: no command in
-     * progress, no DRQ, spin-up or head settle time left, no force
-     * interrupt condition and no trace.
+     * progress, no pending DRQ assertion, no spin-up or head settle time
+     * left, no force interrupt condition and no trace.
      */
     _isWaiting() {
         return (this.state === FDC_STATE.IDLE || this.state === FDC_STATE.COMPLETE) &&
@@ -1531,7 +1531,7 @@ export class FDC {
         }
     }
 
-    /** Index of the ID field next under the head, from the rotation phase. */
+    /** Index of the ID slot that holds the rotation phase (the slot the head is in). */
     _idUnderHead(count) {
         const rev = FDC.REVOLUTION_CYCLES || 1;
         return Math.floor((this._rotationPhase % rev) / rev * count) % count;
@@ -1659,21 +1659,52 @@ export class FDC {
 
     /** Seek: move head to target track (in data register) */
     _beginSeek() {
-        const target = this.dataReg;
-        const headPos = this.headPosition[this.currentDrive];
-        // Compare with the physical head position; software may change trackReg.
-        if (target === headPos) {
-            // Already at target. Completion is deferred by _typeIEndWait(false).
-            this.trackReg = target;
-            this.delayCycles = this._typeIEndWait(false);
-            this.state = FDC_STATE.SEEK_VERIFY;
+        // The track register is taken as the cylinder the head is on; the
+        // count runs from it toward the data register.
+        this._seekNextPulse(false);
+    }
+
+    /**
+     * Seek: compare the track register with the data register and either
+     * end the command or prepare the next pulse. The register moves by one
+     * before each pulse. Stepping out while the drive reports track 0 sets
+     * the register to 0 and ends the command without a pulse.
+     */
+    _seekNextPulse(moved) {
+        const tr = this.trackReg & 0xFF;
+        const dr = this.dataReg & 0xFF;
+        if (tr === dr) {
+            this._endSeek(moved);
             return;
         }
-
-        this.stepDirection = (target > headPos) ? 1 : -1;
-        this.trackReg = headPos; // Sync trackReg with actual head position
+        this.stepDirection = dr > tr ? 1 : -1;
+        this.trackReg = (tr + this.stepDirection) & 0xFF;
+        if (this.stepDirection < 0 && this.headPosition[this.currentDrive] === 0) {
+            this.trackReg = 0;
+            this._endSeek(moved);
+            return;
+        }
         this.delayCycles = this._stepDelayCycles();
         this.state = FDC_STATE.SEEK_STEPPING;
+    }
+
+    /** Seek: enter the Type I end sequence. */
+    _endSeek(moved) {
+        if (!moved) {
+            this.delayCycles = this._typeIEndWait(false);
+            this.state = FDC_STATE.SEEK_VERIFY;
+        } else if (!this.fastReadMode || this.cmdFlags.v) {
+            this.state = FDC_STATE.SEEK_VERIFY;
+            this.delayCycles = this._typeIEndWait(true);
+        } else {
+            this._completeTypeI();
+        }
+    }
+
+    /** Move the head of the selected drive by one pulse; it cannot go below cylinder 0. */
+    _pulseHead() {
+        const drive = this.currentDrive;
+        this.headPosition[drive] = Math.max(0, this.headPosition[drive] + this.stepDirection);
     }
 
     /** Step command (with or without direction update) */
@@ -1706,35 +1737,16 @@ export class FDC {
             this.headPosition[this.currentDrive] = pos;
             this.delayCycles = this._stepDelayCycles();
         } else if (cmd === 0x10) {
-            // Seek
-            const target = this.dataReg;
-            this.trackReg += this.stepDirection;
-            this.headPosition[this.currentDrive] += this.stepDirection;
-            if (this.headPosition[this.currentDrive] < 0) {
-                this.headPosition[this.currentDrive] = 0;
-            }
-            if (this.trackReg === target || this.trackReg < 0 || this.trackReg > 255) {
-                this.trackReg = target & 0xFF;
-                this.headPosition[this.currentDrive] = target;
-                if (!this.fastReadMode || this.cmdFlags.v) {
-                    this.state = FDC_STATE.SEEK_VERIFY;
-                    this.delayCycles = this._typeIEndWait(true);
-                } else {
-                    this._completeTypeI();
-                }
-                return;
-            }
-            this.delayCycles = this._stepDelayCycles();
+            // Seek: one pulse, then compare the registers again
+            this._pulseHead();
+            this._seekNextPulse(true);
         } else {
             // Step / Step In / Step Out
-            this.headPosition[this.currentDrive] += this.stepDirection;
-            if (this.headPosition[this.currentDrive] < 0) {
-                this.headPosition[this.currentDrive] = 0;
-            }
+            this._pulseHead();
             if (this.cmdFlags.u) {
-                this.trackReg += this.stepDirection;
-                if (this.trackReg < 0) this.trackReg = 0;
-                if (this.trackReg > 255) this.trackReg = 255;
+                // With the update flag the register follows the pulse as an
+                // 8-bit counter: below 0 it comes round to 255, above 255 to 0.
+                this.trackReg = (this.trackReg + this.stepDirection) & 0xFF;
             }
             if (!this.fastReadMode || this.cmdFlags.v) {
                 this.state = FDC_STATE.SEEK_VERIFY;
@@ -2187,8 +2199,8 @@ export class FDC {
             });
         }
 
-        // The ID field that passes under the head next, from the rotation
-        // phase of the disk; the disk then turns to the end of that ID, so a
+        // The ID of the slot that holds the rotation phase of the disk; the
+        // rotation phase then moves to the start of the next slot, so a
         // following Read Address sees the next one.
         const slot = this._idUnderHead(sectorList.length);
         const sectorNum = sectorList[slot];

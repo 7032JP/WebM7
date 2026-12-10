@@ -39,7 +39,7 @@
             <span class="cap-badge" id="capBadgeDMAC" title="DMAC による DMA 転送">DMAC</span>
             <span class="cap-badge" id="capBadgeFMMR" title="高速MMR（MMR を使っても遅くならないモード）">高速MMR</span>
             <span class="cap-badge" id="capBadgeAV40" title="400ライン表示・26万色表示">AV40機能</span>
-            <span class="cap-badge" id="capBadgeEX" title="拡張サブROM・辞書ROM（ハードウェアウィンドウは設定を受け付けるだけで、表示には効きません）">40EX機能</span>
+            <span class="cap-badge" id="capBadgeEX" title="拡張サブROM・辞書ROM">40EX機能</span>
             <span class="cap-mem" id="capMem" title="メインRAM / VRAM 容量">RAM -- / VRAM --</span>
             <a href="#" class="machine-compare-trigger cap-compare-link" title="機種ごとの機能比較表を表示">機種比較</a>
         </div>
@@ -56,21 +56,32 @@
     <div class="left-col">
       <div class="stage" id="stage">
         <div class="stage-main">
-        <div class="screen-container" id="screenContainer">
-            <canvas id="screen" width="640" height="200"></canvas>
-            <div class="scanlines"></div>
+        <!-- 画面の回転: .screen-frame は回転後の外形（90° / 270° では縦横を入れ替えた大きさ）、
+             .screen-rotor はキャンバスとスキャンラインをまとめて回す -->
+        <div class="screen-container" id="screenContainer" data-rotation="0">
+            <div class="screen-frame" id="screenFrame">
+                <div class="screen-rotor" id="screenRotor">
+                    <canvas id="screen" width="640" height="200"></canvas>
+                    <div class="scanlines"></div>
+                </div>
+            </div>
         </div>
-        <!-- 表示倍率トグル: Web標準（ウィンドウに合わせる）/ x2（デバイスピクセル基準の 2 倍）/ x1（デバイスピクセル等倍）。
+        <!-- 表示倍率トグル: Web標準（ウィンドウに合わせる）/ x4・x3・x2（デバイスピクセル基準の 4・3・2 倍）/ x1（デバイスピクセル等倍）。
+             倍率の選択肢はモバイル表示では CSS で隠す（x4・x3 を含めて PC ブラウザのときだけ出る）。
              右端の FULL はフルスクリーン切替のボタンで、倍率の選択状態（.active）には加わらない -->
         <div class="scale-row" id="scaleRow">
             <div class="scale-left">
                 <span class="scale-label">表示</span>
                 <div class="scale-toggle" id="scaleToggle" role="group" aria-label="表示倍率">
                     <button type="button" class="scale-btn" data-scale="free" title="Web標準: ウィンドウに合わせて自動調整">Web標準</button>
+                    <button type="button" class="scale-btn" data-scale="x4" title="4倍表示">x4</button>
+                    <button type="button" class="scale-btn" data-scale="x3" title="3倍表示">x3</button>
                     <button type="button" class="scale-btn" data-scale="x2" title="2倍表示">x2</button>
                     <button type="button" class="scale-btn" data-scale="dod" title="等倍表示">x1</button>
                     <button type="button" class="scale-fs" id="fullscreenBtn" title="Fullscreen (F11)">FULL</button>
                 </div>
+                <!-- 画面の回転: 押すたびに右へ 90° ずつ回す（0° → 90° → 180° → 270° → 0°） -->
+                <button type="button" class="rotate-btn" id="rotateBtn" title="画面の回転: 押すたびに右へ 90° 回します" aria-label="画面の回転 0°">回転 0°</button>
             </div>
             <span class="scale-info" id="scaleInfo"></span>
         </div>
@@ -1159,7 +1170,8 @@
         <h3>左側 — シミュレータ画面</h3>
         <ul>
         <li><strong>Screen</strong> — FM-7 / FM77AV の映像出力。クリックするとキーボード入力がシミュレータに渡ります。</li>
-        <li><strong>表示倍率</strong> — 画面のすぐ下にある <strong>Web標準</strong> / <strong>x2</strong> / <strong>x1</strong> で表示倍率を切り替えます（Web標準＝ウィンドウに合わせて自動調整、x2＝2 倍、x1＝等倍。モバイル表示とフルスクリーン中は画面に合わせて調整します）。同じ列の右端の <strong>FULL</strong>（または F11 キー）でフルスクリーン表示を切り替えます</li>
+        <li><strong>表示倍率</strong> — 画面のすぐ下にある <strong>Web標準</strong> / <strong>x4</strong> / <strong>x3</strong> / <strong>x2</strong> / <strong>x1</strong> で表示倍率を切り替えます（Web標準＝ウィンドウに合わせて自動調整、x4＝4 倍、x3＝3 倍、x2＝2 倍、x1＝等倍。モバイル表示とフルスクリーン中は画面に合わせて調整し、倍率の選択肢は隠れます）。同じ列の右端の <strong>FULL</strong>（または F11 キー）でフルスクリーン表示を切り替えます</li>
+        <li><strong>回転</strong> — 表示倍率の右のボタンで、画面を回して表示します。押すたびに右へ 90° ずつ回ります（0° → 90° → 180° → 270° → 0°）。90° / 270° では縦長（縦横比 5:8）の画面になり、周りの配置も合わせて収まります。縦置きのモニタや縦持ちのスマートフォンで便利です。走査線の効果も一緒に回り、マウスの動きは回した向きに合わせて送られます。選んだ角度はブラウザに保存されます</li>
         <li><strong>Toolbar 1行目</strong> — 画面下のバーに以下の機能があります。
             <ul>
             <li><strong>スピーカーアイコン (🔊/🔇)</strong> / スライダー — 音量調整（クリックでミュート切替）</li>
@@ -1793,8 +1805,8 @@ function updateMouseModeAvailability() {
 canvas.addEventListener('mousemove', (e) => {
     if (!mouseConnected()) return;
     if (pointerPrevX !== null) {
-        const dx = e.clientX - pointerPrevX;
-        const dy = e.clientY - pointerPrevY;
+        // 画面を回しているときは、移動の向きを回転前の画面の向きへ戻す
+        const [dx, dy] = _unrotateDelta(e.clientX - pointerPrevX, e.clientY - pointerPrevY);
         if (dx !== 0 || dy !== 0) fm7.moveMouse(dx, dy);
     }
     pointerPrevX = e.clientX;
@@ -2005,8 +2017,53 @@ document.addEventListener('keydown', (e) => {
 
 // Resize canvas/scanlines on fullscreen change (JS sizing for cross-browser compat)
 const _scanlines = screenContainer.querySelector('.scanlines');
+const screenFrame = document.getElementById('screenFrame');
 const _DISPLAY_RATIO = 8 / 5;   // 640x400 display (canvas 640x200 stretched 2x)
 const _isFirefox = navigator.userAgent.includes('Firefox');
+
+// ---- 画面の回転（0 / 90 / 180 / 270 度。右回り）----------------------------
+// キャンバスとスキャンラインを .screen-rotor ごと CSS で回す。90° / 270° のときは
+// .screen-frame（回転後の外形）の縦横を入れ替え、周りのレイアウトが回転後の形で収まるようにする。
+const SCREEN_ROTATIONS = [0, 90, 180, 270];
+function screenRotation() {
+    const r = Number(screenContainer.dataset.rotation);
+    return SCREEN_ROTATIONS.includes(r) ? r : 0;
+}
+function _isQuarterRotation() {
+    const r = screenRotation();
+    return r === 90 || r === 270;
+}
+
+// 画面（キャンバスとスキャンライン）の表示の大きさを決める。w, h は回転前の横・縦
+// （CSS ピクセル）。0 のときは CSS の既定（デスクトップは 640x400、モバイルは幅に合わせる）に任せる。
+function _setScreenSize(w, h) {
+    const sz = (v) => (v ? v + 'px' : '');
+    if (_isQuarterRotation() && w && h) {
+        // 90° / 270°: 外形に縦横を入れ替えた大きさを与え、中身は外形から CSS で決める
+        screenFrame.style.width  = sz(h);
+        screenFrame.style.height = sz(w);
+        w = 0; h = 0;
+    } else {
+        screenFrame.style.width  = '';
+        screenFrame.style.height = '';
+    }
+    canvas.style.width  = sz(w);
+    canvas.style.height = sz(h);
+    if (_scanlines) {
+        _scanlines.style.width  = sz(w);
+        _scanlines.style.height = sz(h);
+    }
+}
+
+// マウスの移動量（画面上の向き）を回転前のキャンバスの向きへ戻す
+function _unrotateDelta(dx, dy) {
+    switch (screenRotation()) {
+        case 90:  return [dy, -dx];
+        case 180: return [-dx, -dy];
+        case 270: return [-dy, dx];
+        default:  return [dx, dy];
+    }
+}
 
 function _updateFullscreenSize() {
     const isFull = !!_getFullscreenElement();
@@ -2019,29 +2076,22 @@ function _updateFullscreenSize() {
         // Re-trigger the layout fitter to recompute the normal zoom.
         window.dispatchEvent(new Event('resize'));
     }
-    if (isFull && !_isFirefox) {
+    // 90° / 270° は外形の縦横を入れ替えるため、どのブラウザでも大きさを計算して与える
+    const quarter = _isQuarterRotation();
+    if (isFull && (!_isFirefox || quarter)) {
+        // 回転後の外形の縦横比（90° / 270° は 5:8）で画面いっぱいに収める
+        const ratio = quarter ? 1 / _DISPLAY_RATIO : _DISPLAY_RATIO;
         const sw = window.innerWidth, sh = window.innerHeight;
         let w, h;
-        if (sw / sh > _DISPLAY_RATIO) {
-            h = sh; w = Math.round(sh * _DISPLAY_RATIO);
+        if (sw / sh > ratio) {
+            h = sh; w = Math.round(sh * ratio);
         } else {
-            w = sw; h = Math.round(sw / _DISPLAY_RATIO);
+            w = sw; h = Math.round(sw / ratio);
         }
-        canvas.style.width  = w + 'px';
-        canvas.style.height = h + 'px';
-        if (_scanlines) {
-            _scanlines.style.width  = w + 'px';
-            _scanlines.style.height = h + 'px';
-            _scanlines.style.position = 'absolute';
-        }
+        if (quarter) _setScreenSize(h, w);
+        else _setScreenSize(w, h);
     } else {
-        canvas.style.width  = '';
-        canvas.style.height = '';
-        if (_scanlines) {
-            _scanlines.style.width  = '';
-            _scanlines.style.height = '';
-            _scanlines.style.position = '';
-        }
+        _setScreenSize(0, 0);
     }
 }
 
@@ -2497,7 +2547,7 @@ for (const [filename, entry] of Object.entries(ROM_FILE_MAP)) {
 // 'user': 利用者の ROM ファイル (IndexedDB に保存) を使用。
 
 // ビルドスタンプ。
-const BUILD_STAMP = '20261122021814';
+const BUILD_STAMP = '20261210164641';
 
 const ALTROM_DIR = 'assets/altroms/';
 
@@ -5749,23 +5799,45 @@ fm7._frameCallback = () => {
         mmrMapGrid.style.display  = '';
         physMapLabel.style.display = '';
         physMapGrid.style.display  = '';
+        // The physical map shows where the main CPU reads now: the MMR only
+        // while it is enabled, the window over it, the initiator ROM over
+        // both, and the BASIC ROM in the standard space when it is enabled.
+        const hex5 = (v) => v.toString(16).toUpperCase().padStart(5, '0');
+        const basicRomShown = fm7._upperSpaceIsRom && fm7.romLoaded.fbasic;
+        const initiatorShown = fm7.isFM77AV && fm7._initiatorActive && fm7.romLoaded.initiate;
+        // Region of physical page `page` read for CPU page `seg`. The $3x pages
+        // are the standard space; a CPU page on its own page there sees the
+        // BASIC ROM at $8000 and up while the ROM is enabled.
+        const regionOf = (page, seg) => {
+            if ((page & 0xF0) === 0x30) {
+                return ((page & 0x0F) === seg && seg >= 8 && basicRomShown) ? 'BASIC ROM' : 'main RAM';
+            }
+            if ((page & 0xF0) === 0x10) return 'sub CPU space';
+            return fm7.ex.physicalRegion(page)
+                || ((page << 12) < mm.physicalRamBytes ? 'ext RAM' : 'unmapped');
+        };
         let mmrRows = '';
-        let physRows = '';
+        let physRows = mm.mapping ? '' : 'MMR off: standard space\n';
         for (let seg = 0; seg < 16; seg++) {
             const phys = mm.pages[seg];
             const logHi = (seg * 0x1000).toString(16).toUpperCase().padStart(4, '0');
-            const physHex = (phys * 0x1000).toString(16).toUpperCase().padStart(5, '0');
             const physPg = phys.toString(16).toUpperCase().padStart(2, '0');
             // MMR が掛かるのは $0000-$FBFF だけ。seg F は $F000-$FBFF までを示す。
             const logEnd = seg === 15 ? 0xFBFF : (seg * 0x1000) + 0xFFF;
             mmrRows += `$${logHi}-$${logEnd.toString(16).toUpperCase().padStart(4,'0')} → page $${physPg}\n`;
-            let region = fm7.ex.physicalRegion(phys);
-            if (region) { /* EX-series map */ }
-            else if ((phys & 0xF0) === 0x30) region = 'main RAM';
-            else if ((phys & 0xF0) === 0x10) region = 'sub CPU space';
-            else if ((phys << 12) < mm.physicalRamBytes) region = 'ext RAM';
-            else region = 'unmapped';
-            physRows += `seg ${seg.toString(16).toUpperCase()} → $${physHex} (${region})${seg === 15 ? ' [$F000-$FBFF]' : ''}\n`;
+            const segName = `seg ${seg.toString(16).toUpperCase()}`;
+            const tail = seg === 15 ? ' [$F000-$FBFF]' : '';
+            if (initiatorShown && (seg === 6 || seg === 7)) {
+                physRows += `${segName} → initiator ROM${tail}\n`;
+                continue;
+            }
+            const page = mm.mapping ? phys : (0x30 | seg);
+            physRows += `${segName} → $${hex5(page << 12)} (${regionOf(page, seg)})${tail}\n`;
+            if (seg === 7 && mm.windowOn) {
+                const first = (0x7C00 + (mm.windowOffset << 8)) & 0xFFFF;
+                const last = (first + 0x3FF) & 0xFFFF;
+                physRows += `  window $7C00-$7FFF → $${hex5(first)}-$${hex5(last)} (${regionOf(first >> 12, -1)})\n`;
+            }
         }
         mmrRows  += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
         physRows += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
@@ -7109,7 +7181,7 @@ document.getElementById('copyrightYear').textContent =
             document.querySelectorAll('.input-panel').forEach((p) => { p.style.transform = ''; });
             return;
         }
-        // Fixed scale modes (x1 / x2) are not zoomed.
+        // Fixed scale modes (x1 / x2 / x3 / x4) are not zoomed.
         const scaleMode = document.body.dataset.scaleMode || 'free';
         if (scaleMode !== 'free') {
             layout.style.zoom = '1';
@@ -7318,23 +7390,24 @@ function uiOnMachineChanged(machine) {
     }
 }
 
-// ---- 表示倍率（Web標準 = free / x2 / x1 = dod）----------------------------
-// 画面上の表記は Web標準 / x2 / x1。内部の値と保存される設定値は free / x2 / dod。
-// x1 / x2 はデバイスピクセル基準の整数倍で表示する（モバイル・フルスクリーン中は
-// 既存のサイズ制御を優先し、適用しない）。
+// ---- 表示倍率（Web標準 = free / x4 / x3 / x2 / x1 = dod）------------------
+// 画面上の表記は Web標準 / x4 / x3 / x2 / x1。内部の値と保存される設定値は
+// free / x4 / x3 / x2 / dod。x1〜x4 はデバイスピクセル基準の整数倍で表示する
+// （モバイル・フルスクリーン中は既存のサイズ制御を優先し、適用しない。選択と
+// 保存値はそのまま残し、PC の幅に戻れば再び適用する）。
+const _SCALE_FACTORS = { dod: 1, x2: 2, x3: 3, x4: 4 };
 const _scaleMobileMQ = window.matchMedia('(max-width: 1023px), (any-pointer: coarse)');
 
-// キャンバス左上を整数デバイスピクセルへ揃える（サブピクセルずれのにじみ対策）。
-function _snapCanvasToDevicePixels(mode, canvasEl, sl, dpr) {
+// 画面の左上を整数デバイスピクセルへ揃える（サブピクセルずれのにじみ対策）。
+// 回転しても向きの変わらない外形 .screen-frame を動かす（中身はキャンバスとスキャンラインごと付いてくる）。
+function _snapCanvasToDevicePixels(mode, frameEl, dpr) {
     requestAnimationFrame(() => requestAnimationFrame(() => {
         if ((document.body.dataset.scaleMode || 'free') !== mode) return;
-        const rect = canvasEl.getBoundingClientRect();
+        const rect = frameEl.getBoundingClientRect();
         const dx = Math.round(rect.left * dpr) - rect.left * dpr;
         const dy = Math.round(rect.top * dpr) - rect.top * dpr;
         if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
-            const t = `translate(${dx / dpr}px, ${dy / dpr}px)`;
-            canvasEl.style.transform = t;
-            if (sl) sl.style.transform = t;
+            frameEl.style.transform = `translate(${dx / dpr}px, ${dy / dpr}px)`;
         }
     }));
 }
@@ -7345,37 +7418,53 @@ function applyScaleMode() {
         return;   // フルスクリーン中は fullscreenchange ハンドラがサイズを持つ
     }
     const mode = document.body.dataset.scaleMode || 'free';
-    const canvasEl = document.getElementById('screen');
-    const sl = document.querySelector('.scanlines');
+    const frameEl = document.getElementById('screenFrame');
     const info = document.getElementById('scaleInfo');
     const dpr = window.devicePixelRatio || 1;
     let w = 0, h = 0, label = '';
     if (!_scaleMobileMQ.matches) {
-        if (mode === 'x2') {
-            w = 1280 / dpr;
-            h = 800 / dpr;
-            label = '2倍 (1280x800 デバイスピクセル)';
-        } else if (mode === 'dod') {
-            w = 640 / dpr;
-            h = 400 / dpr;
-            label = '等倍 (640x400 デバイスピクセル)';
+        const n = _SCALE_FACTORS[mode];
+        if (n) {
+            w = 640 * n / dpr;
+            h = 400 * n / dpr;
+            label = `${n === 1 ? '等' : n}倍 (${640 * n}x${400 * n} デバイスピクセル)`;
         }
     }
     // 前回のスナップ補正を一旦解除してから測り直す
-    canvasEl.style.transform = '';
-    if (sl) sl.style.transform = '';
-    canvasEl.style.width  = w ? w + 'px' : '';
-    canvasEl.style.height = h ? h + 'px' : '';
-    if (sl) {
-        sl.style.width  = w ? w + 'px' : '';
-        sl.style.height = h ? h + 'px' : '';
-    }
+    frameEl.style.transform = '';
+    _setScreenSize(w, h);   // 90° / 270° のときは外形の縦横を入れ替える
     if (info) info.textContent = label;
-    if (w) _snapCanvasToDevicePixels(mode, canvasEl, sl, dpr);
+    if (w) _snapCanvasToDevicePixels(mode, frameEl, dpr);
+}
+
+// ---- 画面の回転の切り替え ------------------------------------------------
+function setScreenRotation(deg, persist = true) {
+    deg = Number(deg);
+    if (!SCREEN_ROTATIONS.includes(deg)) deg = 0;
+    screenContainer.dataset.rotation = String(deg);
+    screenContainer.classList.toggle('rot-quarter', deg === 90 || deg === 270);
+    const btn = document.getElementById('rotateBtn');
+    if (btn) {
+        btn.textContent = `回転 ${deg}°`;
+        btn.setAttribute('aria-label', `画面の回転 ${deg}°`);
+        btn.classList.toggle('active', deg !== 0);
+    }
+    if (_getFullscreenElement() === screenContainer) _updateFullscreenSize();
+    else applyScaleMode();
+    window.dispatchEvent(new Event('resize'));   // fitMainLayout の再実行
+    if (persist) saveSetting('screenRotation', deg);
+}
+{
+    const btn = document.getElementById('rotateBtn');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            setScreenRotation((screenRotation() + 90) % 360);
+        });
+    }
 }
 
 function setScaleMode(mode, persist = true) {
-    if (!['free', 'dod', 'x2'].includes(mode)) mode = 'free';
+    if (mode !== 'free' && !_SCALE_FACTORS[mode]) mode = 'free';
     document.body.dataset.scaleMode = mode;
     document.querySelectorAll('#scaleToggle .scale-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.scale === mode);
@@ -7576,6 +7665,12 @@ function hwSetBootMode(v) {
         if (typeof savedMode === 'string') sm = savedMode;
     } catch (e) { /* 設定なし */ }
     setScaleMode(sm, false);
+    let rot = 0;
+    try {
+        const savedRot = await loadSetting('screenRotation');
+        if (typeof savedRot === 'number') rot = savedRot;
+    } catch (e) { /* 設定なし */ }
+    setScreenRotation(rot, false);
     uiOnMachineChanged(machineTypeSelect.value);
 })();
 

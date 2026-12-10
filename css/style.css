@@ -68,7 +68,7 @@ canvas#screen {
 
 .scanlines {
     position: absolute;
-    top: 16px; left: 16px;
+    top: 0; left: 0;
     width: 640px;
     height: 400px;
     border-radius: 4px;
@@ -82,6 +82,34 @@ canvas#screen {
     );
     mix-blend-mode: multiply;
     z-index: 2;
+}
+
+/* ===== 画面の回転 =====
+   .screen-frame は回転後の外形、.screen-rotor はキャンバスとスキャンラインをまとめて回す。
+   0° / 180° の外形はキャンバスの大きさのまま。90° / 270°（.rot-quarter）は外形の縦横を入れ替え、
+   回す中身の大きさを外形からコンテナ単位で決める（横 = 外形の高さ、縦 = 外形の幅） */
+.screen-frame { position: relative; }
+.screen-rotor { position: relative; }
+.screen-container[data-rotation="180"] .screen-rotor { transform: rotate(180deg); }
+.screen-container.rot-quarter .screen-frame {
+    width: 400px;
+    height: 640px;
+    container-type: size;
+}
+.screen-container.rot-quarter .screen-rotor {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 100cqh;
+    height: 100cqw;
+    transform: translate(-50%, -50%) rotate(90deg);
+}
+.screen-container.rot-quarter[data-rotation="270"] .screen-rotor {
+    transform: translate(-50%, -50%) rotate(-90deg);
+}
+.screen-container.rot-quarter canvas#screen,
+.screen-container.rot-quarter .scanlines {
+    width: 100%;
+    height: 100%;
 }
 
 /* ===== Toolbar ===== */
@@ -1527,9 +1555,19 @@ button:disabled {
     }
 
     .scanlines {
-        top: 4px; left: 4px;
-        width: calc(100% - 8px);
-        height: calc(100% - 8px);
+        top: 0; left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* 90° / 270°: 外形は幅に合わせた 5:8。縦長になりすぎないよう高さを画面の 85% までに抑える。
+       画面の枠が中身に合わせて縮む配置でも幅が決まるよう、幅はビューポートから決めて max-width で枠に収める */
+    .screen-container.rot-quarter .screen-frame {
+        width: min(calc(100vw - 20px), calc(85dvh * 10 / 16));
+        max-width: 100%;
+        height: auto;
+        aspect-ratio: 10 / 16;
+        margin: 0 auto;
     }
 
     /* Toolbar: compact */
@@ -2069,7 +2107,7 @@ select, textarea, input[type="text"] {
     background: var(--ui-tab-bg);
 }
 
-/* --- 表示倍率トグル（Web標準 / x2 / x1）＋右端のフルスクリーン FULL ---
+/* --- 表示倍率トグル（Web標準 / x4 / x3 / x2 / x1）＋右端のフルスクリーン FULL ---
    .scale-btn は倍率の選択肢（選択中は .active）。.scale-fs はフルスクリーン切替で、
    同じ枠に同じ見た目で並ぶが選択状態は持たない */
 .scale-row {
@@ -2109,7 +2147,7 @@ select, textarea, input[type="text"] {
     color: var(--ui-accent-text);
     background: var(--ui-accent);
 }
-/* FULL: 倍率の 3 択と細い仕切りで区切る。フルスクリーン非対応時は減光 */
+/* FULL: 倍率の選択肢と細い仕切りで区切る。フルスクリーン非対応時は減光 */
 .scale-fs {
     margin-left: 4px;
     border-left: 1px solid var(--ui-border);
@@ -2120,6 +2158,25 @@ select, textarea, input[type="text"] {
 }
 .scale-fs:disabled { opacity: 0.45; cursor: default; }
 .scale-fs:disabled:hover { color: var(--ui-muted); }
+/* 画面の回転ボタン: 倍率のトグルとは別の要素。押すたびに右へ 90° 送り、0° 以外は強調する */
+.rotate-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-family: inherit;
+    font-weight: 700;
+    color: var(--ui-muted);
+    background: var(--ui-panel2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.rotate-btn:hover { color: var(--ui-text); }
+.rotate-btn.active {
+    color: var(--ui-accent-text);
+    background: var(--ui-accent);
+    border-color: transparent;
+}
 .scale-info {
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -3526,7 +3583,7 @@ body.ui-skin-avsx .hw-kbd-jack { border-color: #7c7b76; }
     /* 狭幅の縮退表示: 容量表示と比較リンクは隠す（機能バッジは残す） */
     .app-header .cap-mem,
     .app-header .cap-compare-link { display: none; }
-    /* 表示倍率はモバイルでは常に Web標準（レスポンシブ優先）なので倍率の 3 択と
+    /* 表示倍率はモバイルでは常に Web標準（レスポンシブ優先）なので倍率の選択肢と
        状態表示は隠し、同じ枠にあるフルスクリーンの FULL だけを残す */
     .scale-row { margin-top: 4px; justify-content: flex-end; }
     .scale-row .scale-label,
@@ -3534,6 +3591,7 @@ body.ui-skin-avsx .hw-kbd-jack { border-color: #7c7b76; }
     .scale-row .scale-info { display: none; }
     .scale-toggle { padding: 2px; }
     .scale-fs { margin-left: 0; border-left: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; }
+    .rotate-btn { padding: 3px 10px; font-size: 11px; border-radius: 6px; }
     .stage { gap: 6px; }
     /* FM-7 / FM-NEW7: グリッドをやめて縦積み（画面 → 上面帯 → 外付けユニット） */
     body.hw-right .stage { display: flex; flex-direction: column; align-items: stretch; }

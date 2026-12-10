@@ -435,8 +435,9 @@ export class Keyboard {
         this._strobe = false;
         /**
          * Scan code mode: every code passes through here on its way to the
-         * key data. A released key leaves no other trace, so codes are not
-         * replaced; after a read the next one goes out on the encoder tick.
+         * key data. A released key leaves no other trace. Codes wait here
+         * in order; once all OUTBOX_SLOTS are taken, a new code pushes out
+         * the oldest. After a read the next one goes out on the encoder tick.
          */
         this._outbox = new ScanCodeOutbox(OUTBOX_SLOTS);
         /** $FD02 bit 0: false = sub CPU FIRQ (reset), true = main CPU IRQ. */
@@ -802,8 +803,10 @@ export class Keyboard {
     }
 
     /**
-     * Repeat timing from KEYBOARD CONTROL sub command $05: each time is the value x 10 ms; $00 for either selects the
-     * standard 0.7 s / 0.07 s.
+     * KEYBOARD CONTROL sub command $05 sets how long a key is held before it
+     * starts repeating (`start`) and the gap between repeats (`every`), both
+     * counted in units of 10 ms. When one of the two is $00, the pair is not
+     * used and the standard timing (0.7 s, then every 0.07 s) is restored.
      */
     setRepeatTiming(start, every) {
         const standard = [start, every].includes(0x00);

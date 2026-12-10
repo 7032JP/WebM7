@@ -39,7 +39,7 @@
   <rect x="610" y="230" width="170" height="34" rx="6" fill="#ffffff" stroke="#8b949e"/>
   <text x="695" y="252" font-family="sans-serif" font-size="13" fill="#57606a" text-anchor="middle">ドライブ 3</text>
 
-  <text x="355" y="190" font-family="sans-serif" font-size="12" fill="#57606a">driveNum は 0〜3。</text>
+  <text x="355" y="190" font-family="sans-serif" font-size="12" fill="#57606a">ドライブ番号は 0〜3。</text>
   <text x="355" y="208" font-family="sans-serif" font-size="12" fill="#57606a">BASIC モードでディスクなしのとき</text>
   <text x="355" y="226" font-family="sans-serif" font-size="12" fill="#57606a">reset() で ROM BASIC が起動します。</text>
 
@@ -55,6 +55,6 @@
   <text x="345" y="366" font-family="sans-serif" font-size="13" fill="#57606a">… から 1 枚を選ぶ</text>
 
   <line x1="510" y1="348" x2="640" y2="272" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
-  <text x="610" y="330" font-family="monospace" font-size="12" fill="#8250df" text-anchor="middle">selectDisk(driveNum, slotIndex)</text>
+  <text x="610" y="330" font-family="monospace" font-size="12" fill="#8250df" text-anchor="middle">selectDisk(ドライブ番号, ディスク番号)</text>
   <text x="610" y="348" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">で挿入中のディスクを切り替え</text>
 </svg>

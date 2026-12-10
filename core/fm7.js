@@ -216,19 +216,21 @@ export function subDirectWaitTicks(endTick) {
     return r === 0 ? 0 : Math.ceil((SUB_E_PERIOD_UNITS - r) / SUB_E_UNITS_PER_TICK);
 }
 
-// --- CRT timing (us) ---------------------------------------------------------
-//   Horizontal: 1H = 63.5 us, blanking 23.8 us, display 39.7 us.
-//   Vertical: display 12.70 ms, vertical blanking 3.94 ms.
-//   VSYNC goes to 1 1.52 ms after the vertical blanking starts, stays
-//   0.51 ms, and 1.91 ms more pass before the display period.
-// Horizontal: each line starts with blanking, then the display part.
-const HSCAN_200 = { periodUs: 63.5,  blankUs: 23.8 };   // 15.75 kHz
-// 400 lines: a line is taken as half the 200-line one.
+// --- CRT timing, all lengths in microseconds ---------------------------------
+// One field lasts 16.64 ms: 12700 of picture, then 3940 of blanking that
+// holds the VSYNC pulse (510 long, with 1520 of blanking ahead of it and
+// 1910 behind it). A scan line opens with its blanking interval.
+//
+// Line timing for 200 lines: period 63.5 (15.75 kHz), of which 23.8 are
+// blanking and the remaining 39.7 carry pixels.
+const HSCAN_200 = { periodUs: 63.5,  blankUs: 23.8 };
+// Line timing for 400 lines: both lengths are half of the 200-line ones.
 const HSCAN_400 = { periodUs: 63.5 / 2, blankUs: 23.8 / 2 };
-// Vertical, the same for 200 and 400 lines. One field, in scan order:
-// [length in us, DISP TIME reads blanking, VSYNC reads 1].
-const VERTICAL_DISPLAY_US = 12700;
-const VSYNC_FIGURE_US = [1520, 510, 1910];         // before / during / after VSYNC
+// Field timing, shared by 200 and 400 lines.
+const VERTICAL_DISPLAY_US = 12700;                 // picture part of the field
+const VSYNC_FIGURE_US = [1520, 510, 1910];         // blanking: lead-in, VSYNC = 1, tail
+// FIELD_SEGMENTS lists the field in scan order; each entry gives its
+// length, whether DISP TIME reads blanking, and whether VSYNC reads 1.
 const FIELD_SEGMENTS = [
     { us: VERTICAL_DISPLAY_US, blanking: false, vsync: false },
     ...VSYNC_FIGURE_US.map((us, i) => ({ us, blanking: true, vsync: i === 1 })),
@@ -767,10 +769,9 @@ export class FM7 {
     // =========================================================================
 
     /**
-     * True when the main CPU address `addr` may be read or written for a
-     * debugger without side effects: not the I/O page ($FD00-$FDFF), and
-     * not the sub CPU space seen through the MMR or the window (its VRAM
-     * and I/O act on an access).
+     * True when the main CPU address `addr` is outside the I/O page
+     * ($FD00-$FDFF). The sub CPU space seen through the MMR or the window
+     * is not excluded here; callers check it with _debugSubAddress.
      */
     _debugAccessible(addr) {
         return (addr >> 8) !== (IO_BASE >> 8);
@@ -784,10 +785,13 @@ export class FM7 {
     }
 
     /**
-     * Read the byte the main CPU sees at `addr` now, without side effects
-     * and without taking time. The I/O page reads $FF. The sub CPU space
-     * seen through the MMR or the window is read with peekSub while the
-     * sub CPU is held by HALT, and reads $FF otherwise.
+     * Read the byte at main CPU address `addr` for a debugger, without side
+     * effects and without taking time. The I/O page reads $FF. An address
+     * the MMR or the window maps to the sub CPU space is read with peekSub
+     * while the sub CPU is held by HALT, and reads $FF otherwise; this is
+     * checked before any ROM, so it can differ from what the main CPU reads
+     * while the initiator ROM is shown. Other addresses read as the main
+     * CPU reads them.
      * @param {number} addr
      * @returns {number}
      */
@@ -831,9 +835,10 @@ export class FM7 {
     }
 
     /**
-     * Read the byte the sub CPU sees at `addr` now, without side effects and
-     * without taking time. The sub I/O area ($D400-$D4FF) reads $FF; VRAM is
-     * read without running the logic operation.
+     * Read the byte at sub CPU address `addr` for a debugger, without side
+     * effects and without taking time. The sub I/O area ($D400-$D4FF) reads
+     * $FF; VRAM gives the stored byte, without the logic operation and
+     * without the plane access disable.
      * @param {number} addr
      * @returns {number}
      */
@@ -1118,7 +1123,7 @@ export class FM7 {
         }
 
         // $FD02: IRQ mask register (write)
-        // Bit 0: key IRQ enable (1=enable), Bit 2: timer IRQ enable (1=enable)
+        // Bit 0: key interrupt to the main CPU (1) or the sub CPU (0), Bit 2: timer IRQ enable (1=enable)
         if (addr === FD02_KEY_IRQ_MASK) {
             this._irqMaskReg = val;
             if (val & 0x10) {
@@ -1758,12 +1763,12 @@ export class FM7 {
         this.scheduler.runFor = (microseconds) => this._runFor(microseconds);
 
         // Main CPU TIMER interrupt.
-        this.scheduler.addEvent('timer', MAIN_TIMER_PERIOD_US, () => {
+        this.scheduler.setRepeatingEvent('timer', MAIN_TIMER_PERIOD_US, () => {
             this._timerIRQ = true;
         });
 
         // Key encoder timing: auto repeat and the greeting.
-        this.scheduler.addEvent('keyencoder', 10000, () => {
+        this.scheduler.setRepeatingEvent('keyencoder', 10000, () => {
             this.keyboard.advanceTime(10000);
         });
 
@@ -1774,7 +1779,7 @@ export class FM7 {
         // frame; the keyboard's gaps are also kept in emulated µs.
         // The release is held while the sub CPU is busy with a command that
         // does not read the keyboard (see _autoTypeHeld).
-        this.scheduler.addEvent('autotype', 16667, () => {
+        this.scheduler.setRepeatingEvent('autotype', 16667, () => {
             this.keyboard.advanceAutoType(16667, !this._autoTypeHeld());
         });
 
@@ -1782,7 +1787,7 @@ export class FM7 {
         // DISP TIME ($FD12 bit 1 / $D430 bit 7) and `_inVsyncPulse` drives
         // VSYNC ($FD12 bit 0 / $D430 bit 2). A frame is counted when the
         // display part ends.
-        this.scheduler.addEvent('vsync', FIELD_SEGMENTS[0].us, () => {
+        this.scheduler.setRepeatingEvent('vsync', FIELD_SEGMENTS[0].us, () => {
             const next = (this._fieldSegment + 1) % FIELD_SEGMENTS.length;
             const seg = FIELD_SEGMENTS[next];
             this._fieldSegment = next;
@@ -1794,7 +1799,7 @@ export class FM7 {
         });
 
         // Sub CPU NMI timer (50 Hz = 20ms, independent of VSync)
-        this.scheduler.addEvent('subnmi', SUB_NMI_PERIOD_US, () => {
+        this.scheduler.setRepeatingEvent('subnmi', SUB_NMI_PERIOD_US, () => {
             // While the NMI mask ($D430 bit 7) is set, the 20ms NMI is not delivered.
             if (this.isFM77AV && this._subNmiBlocked) return;
             this._deliverSubNmi();

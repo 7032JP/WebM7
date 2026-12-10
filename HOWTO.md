@@ -27,7 +27,11 @@ ROM ファイルの読み込みや操作方法については [README.md](README
 
 ```
 index.html          メイン画面 & UI
+README.md           使い方の説明
+HOWTO.md            起動のしかたとソース構成（本書）
 CHANGELOG.md        更新履歴
+LICENSE, LICENSE-*.md  ライセンスと権利表示
+docs/               マニュアルと図
 manifest.webmanifest  PWA マニフェスト
 sw.js               PWA サービスワーカー（オフライン対応・アプリシェルのキャッシュ）
 icons/              PWA アイコン一式（192/512/maskable/apple-touch/favicon）
@@ -52,6 +56,10 @@ core/               エンジン（ブラウザに依存しない中核）とブ
   exseries.js       FM77AV20 / FM77AV20EX / FM77AV40 / FM77AV40EX で増えるレジスタとメモリ（拡張 MMR、拡張サブシステム RAM、第 2 水準漢字 ROM ほか。FM77AV20 は第 2 水準漢字のポートだけ）
   inputports.js     マウスとジョイスティックの口（マウスセットのカード、OPN の I/O ポートとジョイスティック端子、ジョイスティック端子のマウス）
   scheduler.js      タイミング制御（デュアルCPU同期、イベントスケジューラ）
+  debug.js          デバッガ（CPU の停止・1 命令ずつの実行・ブレークポイント）
+  debug_expr.js     デバッガの条件式の評価
+  disasm6809.js     MC6809 の逆アセンブラ
+  isa_tables.generated.js  逆アセンブラの命令表（生成物）
   [ブラウザ結合部: DOM / Canvas / Web Audio を扱う。index.html はここから FM7Browser を生成する]
   fm7_browser.js    FM7 をブラウザに結び付ける（キー・フォーカスイベント、描画ループ、ゲームパッド、BEEP、音声の開始）
   display_canvas.js Canvas への画面出力
