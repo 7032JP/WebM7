@@ -450,6 +450,8 @@ export class Keyboard {
         // Track currently held keys for release handling.
         /** @type {Set<string>} set of KeyboardEvent.code values currently held */
         this._heldKeys = new Set();
+        /** @type {Map<string, number>} code sent when each held key went down */
+        this._sentOnPress = new Map();
         /** Physical SHIFT / CTRL keys held (they have no code of their own). */
         this._heldModifiers = new Set();
 
@@ -568,13 +570,15 @@ export class Keyboard {
         if (event.preventDefault) event.preventDefault();
         this._heldKeys.add(code);
         const sent = keyCode & (this._useScanCodes ? 0x7F : 0x1FF);
+        this._sentOnPress.set(code, sent);
         this._emit(sent);
         this._armRepeat(code, sent);
     }
 
     /**
      * Handle a browser keyup event. Ends the repeat of that key and, when
-     * break codes are enabled, sends the break code (make code | 0x80).
+     * break codes are enabled, sends the break code of the code the key sent
+     * when pressed (make code | 0x80).
      *
      * @param {KeyboardEvent} event
      */
@@ -589,6 +593,8 @@ export class Keyboard {
             code = event.code;
         }
         this._heldKeys.delete(code);
+        const sentOnPress = this._sentOnPress.get(code);
+        this._sentOnPress.delete(code);
         if (this._repeating && this._repeating.code === code) this._repeating = null;
 
         const remapped = this._customMap.get(code) || code;
@@ -599,7 +605,8 @@ export class Keyboard {
         }
 
         if (this._enableBreakCodes) {
-            const keyCode = this._mapKey(code, event.shiftKey, event.ctrlKey || this.ctrlHeld);
+            const keyCode = sentOnPress
+                ?? this._mapKey(code, event.shiftKey, event.ctrlKey || this.ctrlHeld);
             if (keyCode !== FM7_KEY_NONE) this._emit((keyCode & 0x7F) | FM7_KEY_BREAK);
         }
     }
@@ -623,18 +630,20 @@ export class Keyboard {
     /**
      * Release the tracked keys and physical modifiers — call this when the
      * host page loses focus, since the browser does not deliver keyup for
-     * keys that were down at focus-loss. Toggle states (CAPS / KANA / INS)
-     * and the virtual CTRL are preserved.
+     * keys that were down at focus-loss. Each key's break code matches the
+     * code it sent when pressed. Toggle states (CAPS / KANA / INS) and the
+     * virtual CTRL are preserved.
      */
     releaseAllHeld() {
         this.graphMode = false;
         if (this._enableBreakCodes) {
             for (const code of this._heldKeys) {
-                const keyCode = this._mapKey(code, false);
+                const keyCode = this._sentOnPress.get(code) ?? this._mapKey(code, false);
                 if (keyCode !== FM7_KEY_NONE) this._emit((keyCode & 0x7F) | FM7_KEY_BREAK);
             }
         }
         this._heldKeys.clear();
+        this._sentOnPress.clear();
         this._heldModifiers.clear();
         this._repeating = null;
     }
@@ -690,6 +699,7 @@ export class Keyboard {
         if (keyCode === FM7_KEY_NONE) return;
         this._heldKeys.add(code);
         const sent = keyCode & (this._useScanCodes ? 0x7F : 0x1FF);
+        this._sentOnPress.set(code, sent);
         this._emit(sent);
         this._armRepeat(code, sent);
     }
@@ -703,6 +713,7 @@ export class Keyboard {
         if (code === 'AltLeft') this.graphMode = false;
         if (!this._heldKeys.has(code)) return;
         this._heldKeys.delete(code);
+        this._sentOnPress.delete(code);
         if (this._repeating && this._repeating.code === code) this._repeating = null;
 
         const ctrl = this.ctrlHeld;
@@ -1035,6 +1046,7 @@ export class Keyboard {
         this.dropPendingCodes();
         this._toMainCPU = false;
         this._heldKeys.clear();
+        this._sentOnPress.clear();
         this._heldModifiers.clear();
         this.capsLock = false;
         this.kanaMode = false;

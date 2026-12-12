@@ -2,13 +2,15 @@
 
 This file covers the one third-party material bundled in this repository:
 the bitmap font in fonts/shinonome/, and the glyphs in roms/kanji.rom /
-roms/kanji2.rom taken from it (section 3). Everything else in the repository
-is this project's own work under the MIT License (see LICENSE).
+roms/kanji2.rom taken from it (section 3). Everything else in the repository,
+except the upstream license text reproduced in section 4, is this project's own
+work under the MIT License (see LICENSE).
 
 本ファイルは、本リポジトリが同梱する唯一の第三者素材である fonts/shinonome/
 のビットマップフォントと、roms/kanji.rom / roms/kanji2.rom に含まれる同フォント
-由来の字形 (第 3 節) について述べます。それ以外はすべて本プロジェクトの
-成果物で、MIT License (LICENSE) の対象です。
+由来の字形 (第 3 節) について述べます。それ以外は、第 4 節に写した上流の
+ライセンス文を除き、すべて本プロジェクトの成果物で、MIT License (LICENSE)
+の対象です。
 
 --------------------------------------------------------------------------
 1. Upstream / 上流

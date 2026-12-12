@@ -61,8 +61,8 @@ WebM7 は、8bit パソコン **FM-7 / FM77AV シリーズ**（FM-7 / FM-77 / FM
 
 **ROM ファイルについて（重要）**
 
-- WebM7 は既定で、独立実装の互換 ROM セット [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12)（本体は MIT License。第三者素材由来の漢字字形は対象外）を同梱・使用します。**ROM ファイルを用意しなくてもそのまま起動できます**（漢字 ROM も同梱されており、漢字表示に対応しています）。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](../LICENSE-Shinonome.md) を参照してください。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。
-- 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）にも対応していません
+- WebM7 は既定で、独立実装の互換 ROM セット [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.13)（本体は MIT License。第三者素材由来の漢字字形は対象外）を同梱・使用します。**ROM ファイルを用意しなくてもそのまま起動できます**（漢字 ROM も同梱されており、漢字表示に対応しています）。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](../LICENSE-Shinonome.md) を参照してください。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。
+- 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.13/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）にも対応していません
 
 ---
 

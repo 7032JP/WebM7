@@ -5,13 +5,13 @@ GitHub Pages で動くページは https://7032jp.github.io/WebM7/ になりま�
 
 WebM7 は、ブラウザで FM-7 系の動作を体験し、対応ソフトウェアの開発・検証に利用できるシミュレータです。
 
-**既定では、独立実装の互換 ROM セット [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12)（本体は MIT License。第三者素材由来の漢字字形は対象外。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)）を同梱・使用するため、ROM ファイルを用意しなくても初回アクセスだけで起動できます。** お手持ちの ROM ファイルを使う場合は、ROM Files パネルの各 ROM 行にある供給元の選択で、必要な ROM だけを 1 本単位で「自分の ROM」に差し替えられます。
+**既定では、独立実装の互換 ROM セット [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.13)（本体は MIT License。第三者素材由来の漢字字形は対象外。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)）を同梱・使用するため、ROM ファイルを用意しなくても初回アクセスだけで起動できます。** お手持ちの ROM ファイルを使う場合は、ROM Files パネルの各 ROM 行にある供給元の選択で、必要な ROM だけを 1 本単位で「自分の ROM」に差し替えられます。
 お手持ちの ROM は、ご自身が適法に所有する実機から取得したものをお使いください。
 
 **ROMファイルの取り扱いについて / ROM File Handling**
 - 本シミュレータが同梱・配信するのは、独立実装の互換 ROM セットのみです。純正 ROM は同梱も配信もしません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。
 - 利用者がご用意された ROM ファイルは、ユーザーのブラウザ内（ローカル環境）でのみ処理します。ROMデータがサーバーに送信・保存されることはありません。
-- By default this simulator bundles and uses an independently implemented compatible ROM set ([7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12); the ROM set itself is under the MIT License, which does not cover third-party glyphs in the kanji ROM images). This project neither bundles nor distributes original ROM files. For the glyphs in the kanji ROM images, see [LICENSE-Shinonome.md](LICENSE-Shinonome.md).
+- By default this simulator bundles and uses an independently implemented compatible ROM set ([7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.13); the ROM set itself is under the MIT License, which does not cover third-party glyphs in the kanji ROM images). This project neither bundles nor distributes original ROM files. For the glyphs in the kanji ROM images, see [LICENSE-Shinonome.md](LICENSE-Shinonome.md).
 - User-supplied ROM files are processed entirely within the user's browser (local environment). ROM data is never transmitted to or stored on any server.
 
 ※機種名・製品名は対応対象を示すために使用しています。本プロジェクトは各メーカーの承認を受けたものではありません。
@@ -89,8 +89,8 @@ WebM7 は、ブラウザで FM-7 系の動作を体験し、対応ソフトウ�
 
 WebM7 は**同梱の互換 ROM セットを常に土台**として動作し、そのうえで **ROM 1 本（スロット）ごとに供給元を選べます**。ROM Files パネルの各 ROM 行にある選択で「同梱互換」か「自分の ROM」を指定してください。たとえば `FBASIC30.ROM` だけ、あるいは `KANJI.ROM` だけをお手持ちのものにする、といった使い分けができます。指定はブラウザに保存され、次回以降も維持されます。現在どの組み合わせで動作しているかは、同じ ROM Files パネル上部の **ROM Set** 表示で確認できます。
 
-- **同梱互換（既定）** — 独立実装の互換 ROM セット（本体は MIT License。第三者素材由来の漢字字形は対象外）を使用します。ROM ファイルの用意は不要で、初回アクセスだけで起動できます。漢字 ROM（KANJI.ROM・第1水準）も互換セットに同梱されており、漢字表示に対応しています。第2水準漢字 ROM（KANJI2.ROM）も同梱され、FM77AV40・FM77AV40EX/SX で使われます。辞書 ROM（DICROM.ROM）も同梱され、FM77AV40EX/SX で使われます。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。ソフトウェアの動作条件は、互換 ROM の互換性情報（[COMPATIBILITY.md](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/COMPATIBILITY.md)）を参照してください。
-  - 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）と保護されたプログラムの扱いは、互換性の保証対象外です。機械語ファイルは、同梱互換 ROM の `SAVEM` で保存して `LOADM` で読み込めます（`SAVEM` はカセットテープのみ。ディスクは `LOADM` の読み込みだけです）
+- **同梱互換（既定）** — 独立実装の互換 ROM セット（本体は MIT License。第三者素材由来の漢字字形は対象外）を使用します。ROM ファイルの用意は不要で、初回アクセスだけで起動できます。漢字 ROM（KANJI.ROM・第1水準）も互換セットに同梱されており、漢字表示に対応しています。第2水準漢字 ROM（KANJI2.ROM）も同梱され、FM77AV40・FM77AV40EX/SX で使われます。辞書 ROM（DICROM.ROM）も同梱され、FM77AV40EX/SX で使われます。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。ソフトウェアの動作条件は、互換 ROM の互換性情報（[COMPATIBILITY.md](https://github.com/7032JP/7032AltROMs/blob/v1.0.13/docs/COMPATIBILITY.md)）を参照してください。
+  - 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.13/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）と保護されたプログラムの扱いは、互換性の保証対象外です。機械語ファイルは、同梱互換 ROM の `SAVEM` で保存して `LOADM` で読み込めます（`SAVEM` はカセットテープのみ。ディスクは `LOADM` の読み込みだけです）
 - **自分の ROM** — お手持ちの ROM ファイルを読み込んで使用します（下記）。ROM ファイルを読み込むと、**その行だけ**自動的に「自分の ROM」へ切り替わります。まだファイルを読み込んでいない行では、選択肢が「自分の ROM（未登録）」と表示されます
 
 供給元を選べる ROM は次の 12 本です。`FBASIC30.ROM` / `BOOT_DOS.ROM` / `BOOT_BAS.ROM` / `SUBSYS_C.ROM` / `KANJI.ROM` / `INITIATE.ROM` / `SUBSYS_A.ROM` / `SUBSYS_B.ROM` / `SUBSYSCG.ROM` / `EXTSUB.ROM` / `DICROM.ROM` / `KANJI2.ROM`（FM77AV 以降でのみ使う ROM の行は、その機種を選んでいるときに表示されます）。
@@ -174,7 +174,7 @@ FM77AV 系では、以下の ROM が加わります。起動に必須なのは `
 
 1. ヘッダーの**機種タブ**で機種を選択（FM77AV40EX タブは FM77AV40EX / FM77AV40SX を兼ねます）。機種ごとの機能差はタブの右に並ぶ能力バッジで確認できます
 2. 機種別**ハードウェアパネル**で**起動モード**を選択（操作部の位置は機種・スキンによって変わります。下記「画面の構成」を参照）
-   - **BASIC** — BASIC モードで起動します。ディスクイメージがセットされていればディスクから、なければ BASIC が起動します（同梱互換 ROM では [7T-BASIC](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/BASIC_REFERENCE.md)、お手持ちの BASIC ROM を指定した行ではその BASIC）。テープからのプログラム読み込み（`RUN ""`、`LOAD`、`LOADM`）やBASICプログラミングが可能です
+   - **BASIC** — BASIC モードで起動します。ディスクイメージがセットされていればディスクから、なければ BASIC が起動します（同梱互換 ROM では [7T-BASIC](https://github.com/7032JP/7032AltROMs/blob/v1.0.13/docs/BASIC_REFERENCE.md)、お手持ちの BASIC ROM を指定した行ではその BASIC）。テープからのプログラム読み込み（`RUN ""`、`LOAD`、`LOADM`）やBASICプログラミングが可能です
    - **DOS** — DOS モードで起動します。起動可能なディスクイメージをセットしておいてください
 3. ハードウェアパネルの**電源スイッチ**を押して起動
    - 起動に必要な ROM がまだ読み込まれていないときは、電源スイッチは淡色表示になり、押しても「ROMを設定してください」の案内が出ます
@@ -264,4 +264,4 @@ PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティッ
 - 同梱の互換 ROM セット（`assets/altroms/`）の条件は、同梱の `assets/altroms/LICENSE` に従います。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)。
 - 互換 ROM セットの漢字系 ROM に含まれる第三者素材由来の字形は MIT License の対象外です。詳細は [LICENSE-Shinonome.md](LICENSE-Shinonome.md)。
 
-同梱の互換 ROM セット（本体は MIT License）は本プロジェクトとは別の配布物 [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12) で、ソースと文書はそちらにあります。配布物には ROM 本体と併せて LICENSE / LICENSE-MIT.md / LICENSE-FONT.md / docs/LEGAL.md / SHA256SUMS / README.md（`assets/altroms/`）を同梱しています。ファイルの検証手順は [LICENSE-AltROMs.md](LICENSE-AltROMs.md) を参照してください。
+同梱の互換 ROM セット（本体は MIT License）は本プロジェクトとは別の配布物 [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.13) で、ソースと文書はそちらにあります。配布物には ROM 本体と併せて LICENSE / LICENSE-MIT.md / LICENSE-FONT.md / docs/LEGAL.md / SHA256SUMS / README.md（`assets/altroms/`）を同梱しています。ファイルの検証手順は [LICENSE-AltROMs.md](LICENSE-AltROMs.md) を参照してください。
