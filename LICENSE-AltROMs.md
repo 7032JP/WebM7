@@ -2,9 +2,9 @@
 
 | 項目 | 内容 |
 | --- | --- |
-| 上流の名前 | [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12) |
+| 上流の名前 | [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.13) |
 | 作者 | Naomitsu Tsugiiwa |
-| バージョン | v1.0.12 |
+| バージョン | v1.0.13 |
 | ライセンス | MIT License（原文は [`assets/altroms/LICENSE`](assets/altroms/LICENSE)。適用範囲は [`assets/altroms/LICENSE-MIT.md`](assets/altroms/LICENSE-MIT.md)） |
 | 本プロジェクトでの範囲 | `assets/altroms/` 配下の ROM イメージ（漢字系 ROM に含まれる第三者素材由来の字形を除く。下記「適用範囲」）と、互換 ROM セットの権利表示文書（`LICENSE`・`LICENSE-MIT.md`・`LICENSE-FONT.md`・`docs/LEGAL.md`。`LICENSE-FONT.md` 内の原ライセンス文の写しを除く）。`SHA256SUMS` と `README.md` は本プロジェクトが作った文書で、本プロジェクトの [`LICENSE`](LICENSE) に従う |
 | 改変の有無 | なし |
@@ -23,9 +23,7 @@ MIT License の対象外です。詳細は [`LICENSE-Shinonome.md`](LICENSE-Shin
 [`LICENSE-FONT.md`](assets/altroms/LICENSE-FONT.md) を参照してください。
 
 同梱の `assets/altroms/LICENSE-FONT.md` の第 4 節に写した上流のライセンス文（原文の写し）は、
-MIT License の対象外です。同ファイル冒頭の「それ以外はすべて本プロジェクトの成果物で、
-MIT License (LICENSE) の対象です」（英文の「Everything else in the repository is this project's
-own work under the MIT License」）は、この写しを除いて読んでください。
+MIT License の対象外です。同ファイルの冒頭にも、この写しを MIT License の対象から除くことが記されています。
 
 ## 同梱ファイル
 
@@ -56,7 +54,7 @@ ROM 本体と併せて、次の文書を `assets/altroms/` に同梱していま
 （ソース一式）内のパスであり、本プロジェクトのパスではありません。ただし `docs/LEGAL.md` と、
 `docs/LEGAL.md` から見た `../LICENSE`・`../LICENSE-MIT.md`・`../LICENSE-FONT.md` は、
 `assets/altroms/` の中でそのまま辿れます。
-`docs/LEGAL.md` から見た `../README.md`（申告窓口など）は、`assets/altroms/README.md` ではなく配布元の [README](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/README.md) を指します。
+`docs/LEGAL.md` から見た `../README.md`（申告窓口など）は、`assets/altroms/README.md` ではなく配布元の [README](https://github.com/7032JP/7032AltROMs/blob/v1.0.13/README.md) を指します。
 
 これらの文書中の「本リポジトリ」「本プロジェクト」「this repository / this project」は互換 ROM セット側の配布物を指し、
 本プロジェクト（WebM7）全体を指すものではありません。
