@@ -449,7 +449,7 @@
             <div class="ctrl-row" id="fmCardRow">
                 <label for="fmCardCheck">FM Sound Card</label>
                 <input type="checkbox" id="fmCardCheck">
-                <span id="fmCardHint" class="ui-note fs-10" style="margin-left:6px;display:none;">次回の電源投入 / リセットから有効になります</span>
+                <span id="fmCardHint" class="ui-note fs-10" style="margin-left:6px;display:none;">次回の電源投入から反映されます</span>
             </div>
             <div class="ctrl-row" id="kanjiCardRow" title="FM-7 の漢字 ROM カード。外すと漢字 ROM の無い状態で動きます">
                 <label for="kanjiCardCheck">Kanji ROM Card</label>
@@ -752,7 +752,7 @@
         <div class="ip-section dbg-section" id="dbgSection">
             <div class="ip-label">Debugger</div>
             <div class="dbg-row">
-                <label class="dbg-field" title="The CPU the steps, the registers, the code and the call stack below are for">Thread
+                <label class="dbg-field" title="The CPU for the steps, the CC checkboxes, the code, the call stack, the watches and new breakpoints">Thread
                     <select id="dbgThread">
                         <option value="1">Main CPU</option>
                         <option value="2">Sub CPU</option>
@@ -845,10 +845,10 @@
                 <span class="d-label">TWR</span><span class="d-val" id="memWindowVal">--</span>
                 <span class="d-label">TWR Offset ($FD92)</span><span class="d-val" id="memWindowOffsetVal">--</span>
             </div>
-            <div class="ip-label" id="mmrMapLabel" style="display:none;margin-top:6px;">MMR Map (logical -> physical page)</div>
-            <div id="mmrMapGrid" class="fs-10" style="display:none;font-family:monospace;color:#cde;line-height:1.4;"></div>
-            <div class="ip-label" id="physMapLabel" style="display:none;margin-top:6px;">Physical Memory Map</div>
-            <div id="physMapGrid" class="fs-10" style="display:none;font-family:monospace;color:#cde;line-height:1.4;"></div>
+            <div class="ip-label" id="bankPagesLabel" style="display:none;margin-top:6px;">Page numbers set for the selected bank (CPU address &rarr; page)</div>
+            <div id="bankPagesList" class="fs-10" style="display:none;font-family:monospace;color:#cde;line-height:1.4;"></div>
+            <div class="ip-label" id="readTargetsLabel" style="display:none;margin-top:6px;">What the main CPU reads now (each 4 KB of CPU address)</div>
+            <div id="readTargetsList" class="fs-10" style="display:none;font-family:monospace;color:#cde;line-height:1.4;"></div>
         </div>
         <!-- Memory dump and edit (no side effects: the I/O areas read $FF and are not written) -->
         <div class="ip-section dbg-section" id="memDumpSection">
@@ -1026,7 +1026,7 @@
         既定では同梱の互換 ROM セット（独立実装。本体は MIT License、第三者素材由来の漢字字形は対象外。詳細は <code>LICENSE-AltROMs.md</code>）で動作するため、ROM ファイルの用意は不要です。お手持ちの ROM ファイルを使うこともできます。</p>
 
         <p class="md-note" style="font-size:0.85em;"><strong>ROMファイルの取り扱いについて</strong><br>
-        ・本シミュレータが同梱・配信するのは、独立実装の互換 ROM セット（本体は MIT License。配布元は <a href="https://github.com/7032JP/7032AltROMs/tree/v1.0.13" target="_blank" rel="noopener">7032 Alternative ROMs</a>）のみです。純正 ROM は同梱も配信もしません。漢字系 ROM の字形の条件は <code>LICENSE-Shinonome.md</code> を参照してください。<br>
+        ・本シミュレータが同梱・配信するのは、独立実装の互換 ROM セット（本体は MIT License。配布元は <a href="https://github.com/7032JP/7032AltROMs/tree/v1.0.14" target="_blank" rel="noopener">7032 Alternative ROMs</a>）のみです。純正 ROM は同梱も配信もしません。漢字系 ROM の字形の条件は <code>LICENSE-Shinonome.md</code> を参照してください。<br>
         ・利用者がご用意されたROMファイルはユーザーのブラウザ内（ローカル環境）でのみ処理します。ROMデータがサーバーに送信・保存されることはありません。</p>
 
         <p class="md-note" style="font-size:0.85em;">選択した機種に合う ROM を指定してください。</p>
@@ -1044,7 +1044,7 @@
         <h3 id="help-rom">1. ROM の供給元を選ぶ / ROMファイルを読み込む（ROM Files パネル）</h3>
         <p>本シミュレータは<strong>同梱の互換 ROM セットを常に土台</strong>として動作します。そのうえで、<strong>ROM 1 本ごとに供給元を選べます</strong>。各 ROM の行にある選択で「同梱互換」か「自分の ROM」を指定してください（例: <code>FBASIC30.ROM</code> だけ、あるいは <code>KANJI.ROM</code> だけをお手持ちのものにする、といった使い分けができます）。指定はブラウザに保存され、次回以降も維持されます。現在どの組み合わせで動作しているかは、同じパネル上部の <strong>ROM Set</strong> 表示で確認できます。</p>
         <ul>
-        <li><strong>同梱互換（既定）</strong> — 独立実装の互換 ROM セット（本体は MIT License）を使用します。ROM ファイルの用意は不要で、そのまま起動できます（行の横に「互換」と表示されます）。漢字 ROM（第1水準は全機種、第2水準は FM77AV40・FM77AV40EX/SX）も同梱されており、漢字表示に対応しています。ソフトウェアの動作条件は、下記の互換 ROM の互換性情報を参照してください（辞書 ROM を使うかな漢字変換には対応していません）。漢字系 ROM の字形の条件は <code>LICENSE-Shinonome.md</code> を参照してください。<br>同梱互換 ROM の BASIC は、プログラムをアスキー形式（<code>SAVE ,A</code> と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（<a href="https://github.com/7032JP/7032AltROMs/blob/v1.0.13/docs/COMPATIBILITY.md" target="_blank" rel="noopener">COMPATIBILITY.md §3</a>）。お手持ちのプログラムファイルをそのまま使う場合は、<code>FBASIC30.ROM</code> の行を「自分の ROM」に切り替えてください。機械語ファイル（<code>SAVEM</code> / <code>LOADM</code>）の形式は従来どおりです</li>
+        <li><strong>同梱互換（既定）</strong> — 独立実装の互換 ROM セット（本体は MIT License）を使用します。ROM ファイルの用意は不要で、そのまま起動できます（行の横に「互換」と表示されます）。漢字 ROM（第1水準は全機種、第2水準は FM77AV40・FM77AV40EX/SX）も同梱されており、漢字表示に対応しています。ソフトウェアの動作条件は、互換 ROM の <a href="https://github.com/7032JP/7032AltROMs/blob/v1.0.14/docs/COMPATIBILITY.md" target="_blank" rel="noopener">COMPATIBILITY.md</a> を参照してください（辞書 ROM を使うかな漢字変換には対応していません）。漢字系 ROM の字形の条件は <code>LICENSE-Shinonome.md</code> を参照してください。<br>同梱互換 ROM の BASIC は、プログラムをアスキー形式（<code>SAVE ,A</code> と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（<a href="https://github.com/7032JP/7032AltROMs/blob/v1.0.14/docs/COMPATIBILITY.md" target="_blank" rel="noopener">COMPATIBILITY.md §3</a>）。お手持ちのプログラムファイルをそのまま使う場合は、<code>FBASIC30.ROM</code> の行を「自分の ROM」に切り替えてください。機械語ファイル（<code>SAVEM</code> / <code>LOADM</code>）の形式は従来どおりです</li>
         <li><strong>自分の ROM</strong> — お手持ちの ROM ファイルを読み込んで使用します。ROM ファイルを読み込むと、その行は自動的に「自分の ROM」に切り替わります（行の横に「OK」と表示されます）</li>
         </ul>
         <p>「自分の ROM」に指定する行には以下の ROM ファイルが必要です（ご自身が適法に所有する実機から取得したものを用意してください）。</p>
@@ -1094,10 +1094,13 @@
         <tr><td><code>OK</code></td><td>「自分の ROM」を指定していて、ファイルも読み込み済み</td></tr>
         <tr><td><code>互換</code></td><td>「同梱互換」を指定（同梱の互換 ROM で動作）</td></tr>
         <tr><td><code>補完</code></td><td>「自分の ROM」を指定しているがファイルが未登録で、同梱互換 ROM で補って動作</td></tr>
+        <tr><td><code>なし</code></td><td>FM-7 で Options の Kanji ROM Card を外していて、漢字 ROM の無い状態で動作（<code>KANJI.ROM</code> の行だけ）</td></tr>
+        <tr><td><code>Error</code></td><td>選んだ ROM ファイルの読み込みに失敗</td></tr>
         </table>
         <p>ROM 名の横のバッジ（<strong>必須</strong> / <strong>DOS時必須</strong> / <strong>BASIC時必須</strong> / <strong>本体搭載</strong> / <strong>任意</strong>）は、選択中の機種・起動モード・Drive 0 のディスクの有無で、電源を入れるのに必要な ROM かどうかを示します（電源操作時の確認と同じ区分です）。<strong>本体搭載</strong>はその機種が本体に載せている ROM で、無ければ同梱互換で補います。</p>
         <p>「自分の ROM」に指定した行のファイルがまだ読み込まれていない場合は、<strong>その行だけ</strong>同梱の互換 ROM で自動的に補って起動します（パネル上部の <strong>ROM Set</strong> に補完中の件数が出ます）。</p>
         <p><strong>Clear ROMs</strong> ボタンを押すと、ブラウザに保存した ROM だけを消去できます（ディスクや Library はそのまま残ります）。供給元の指定もすべて「同梱互換」に戻ります。実行中に押したときは、電源を切った時点で切り替わります。</p>
+        <p><strong>Clear Saved</strong> ボタンは、ブラウザに保存した ROM・ディスク・最近使ったファイルの履歴・Library をまとめて消去します（元に戻せません。ページを読み込み直すと反映されます）。</p>
 
         <h3 id="help-library">2. メディアイメージを管理する（Library パネル）</h3>
         <p><strong>Library</strong> は、ディスク (D77) とテープ (T77) を<strong>ブラウザ内</strong>で管理する仮想メディアの棚です。</p>
@@ -1127,9 +1130,10 @@
         <li><strong>最近使ったファイル</strong> — 一度読み込んだファイルは履歴に残り、次に「ファイルを選択」を押すと先に一覧が開きます。行を押すだけで同じファイルを再度セットできます（Drive 0 / 1 で共通の一覧。Library から挿入したものも含まれます）。「Choose a new file…」でファイル選択ダイアログ、「✎」で表示名（メモ）、「×」で 1 件削除、「Clear history」で全消去。↑ / ↓ と Enter でも選べます</li>
         <li>履歴は PC のファイルへの参照と、開いた時点の中身の控えをブラウザ内に保存します（ディスク・テープそれぞれ 20 件まで。テープの WAV は中身を控えません）。参照を保持できるブラウザでは履歴から開くたびに PC の最新のファイルを読み直し（権限の確認が出ることがあります）、読み直せないときは開いた時点の控えが残っていればそこから復元します。<strong>履歴の中身は BASIC からの書き込みで更新されず、PC のファイルへ書き戻されることもありません</strong></li>
         <li><strong>Clear Disk Cache</strong> ボタンは、ブラウザにキャッシュしたディスクイメージ・ファイル参照と、最近使ったファイルの履歴（ディスク・テープ）を消去します。ドライブのディスクも取り出され、未保存の変更は失われます（ROM と Library は残ります）</li>
-        <li><code>SAVE "0:NAME"</code> / <code>SAVEM</code> で書き込まれた内容はブラウザ内にのみ反映されます。PC へ書き出すのは <strong>Save</strong> ボタン（<code>.d77</code>。Library の項目は <strong>Exp</strong>）を押したときだけです。</li>
+        <li><code>SAVE "0:NAME"</code> / <code>SAVEM</code> で書き込まれた内容は、動作中のドライブのディスクにだけ反映され、自動ではブラウザにも PC にも保存されません。PC へ書き出すのは <strong>Save</strong> ボタン（<code>.d77</code>。Library の項目は <strong>Exp</strong>）を押したときだけです。Library の項目へ残すには <strong>⬆Commit</strong> を押してください。Save か Commit の前にページを閉じたり読み込み直したりすると、書き込んだ内容は失われます。</li>
         <li>セット中のディスク情報（2D / 2DD、シリンダ数 C・サイド数 H・トラック当たりセクタ数 R・セクタ当たりバイト数 N）をドライブごとに表示</li>
         <li>読み書き中のアクセス状況・動作状態（トラック / セクタ / 状態）は画面下のステータスバーに表示されます</li>
+        <li><strong>Drive Sound</strong>（既定 OFF）: ドライブの動作音を鳴らします。下のスライダーで音量を変えられます</li>
         <li><strong>高速読み込みモード</strong>（既定 ON）: シーク（ヘッド移動）を加速して高速にロードします。OFF にすると実機相当のシーク速度・回転タイミングで動作します</li>
         </ul>
 
@@ -1185,8 +1189,8 @@
         <li><strong>Toolbar 2行目 (Debug Panels)</strong> — 各ボタンで独立したフローティング・デバッグパネルを開閉できます。
             <ul>
             <li><strong>CPU</strong> — Main/Sub CPU の全レジスタ (A/B/X/Y/S/U/PC/DP/CC)、動作状態、FM77AV では Monitor（動いているサブモニタ。Old 640＝旧サブモニタ、New 640 / New 320＝新サブモニタ 640×200 / 320×200、Sub RAM＝サブ RAM に置いたプログラム）/ Initiator を表示。下半分の Debugger で、Break（一時停止）・Step In / Over / Out・Run to・Restart、ブレークポイント（条件・回数・ログ）、データブレークポイント、例外での停止、レジスタの書き換え（止めている間に値をクリック）、逆アセンブル、呼び出し履歴、式の値（Watch）を扱います</li>
-            <li><strong>Memory</strong> — FM77AV 時のメモリ状態 (BASIC ROM/RAM / MMR / TWR / MMR Map / 物理メモリマップ)、Memory Dump（メイン / サブ CPU のメモリの 16 進表示と、止めている間の書き換え）、State Dump ボタン</li>
-            <li><strong>Keyboard</strong> — キー入力表示、FM-7 キーボードレイアウト、BREAK キー変更</li>
+            <li><strong>Memory</strong> — FM77AV 系のときのメモリ状態（BASIC ROM/RAM・MMR・TWR の状態、選んでいるバンクに設定されたページ番号の一覧、メイン CPU のアドレス 4KB ごとに今読む先の一覧）、Memory Dump（メイン / サブ CPU のメモリの 16 進表示と、止めている間の書き換え）、State Dump ボタン</li>
+            <li><strong>Keyboard</strong> — キー入力表示、FM-7 キーボードレイアウト、キーカスタマイズ（配列・種別の選択、キーの割り当て）</li>
             <li><strong>Palette</strong> — 画面モードに応じたパレット表示 (Digital 8色 / 4,096色 / 262,144色)。320x200 / 262K モードではアナログパレットキャンバスも表示</li>
             <li><strong>Sound</strong> — PSG / SSG / FM 各チャンネルの音量メーターとレジスタを表示</li>
             <li><strong>Input</strong> — Input Monitor パネルの開閉 (後述)</li>
@@ -1198,7 +1202,7 @@
         <table>
         <tr><th>セクション</th><th>内容</th></tr>
         <tr><td><strong>Options</strong></td><td>FM Sound Card（FM-7 / FM-77 のみ）、Kanji ROM Card（FM-7 のみ）、Mouse、Joystick 1 / Joystick 2（接続したゲームパッドの割り当て）、Arrow Keys as Ten Key（カーソルキーをテンキー代用）の選択。機種は画面上部の機種タブ、電源・リセット・Boot Mode は機種別ハードウェアパネル、Pause と 📷（PNG保存）は画面下のツールバーにあります</td></tr>
-        <tr><td><strong>ROM Files</strong></td><td>ROM ファイルの読み込み（フォルダ一括 or 個別指定）。各 ROM の横のタグ（OK / 互換 / 補完）で供給元を確認できます。ROM Info で読み込み済みROMのサイズ・ハッシュを確認可能（Copy ボタンでクリップボードにコピー）</td></tr>
+        <tr><td><strong>ROM Files</strong></td><td>ROM ファイルの読み込み（フォルダ一括 or 個別指定）。各 ROM の横のタグ（OK / 互換 / 補完 など）で供給元を確認できます。Clear ROMs / Clear Saved で保存した ROM などを消去できます。ROM Info で読み込み済みROMのサイズ・ハッシュを確認可能（Copy ボタンでクリップボードにコピー）</td></tr>
         <tr><td><strong>Library</strong></td><td>ディスク (D77) / テープ (T77) をブラウザ内で管理する仮想メディアの棚。ファイル選択で取り込み、＋2D / ＋2DD で論理フォーマット済みの空ディスクを作成、▶0 / ▶1 / ▶T でドライブ・テープへ挿入、⬆Commit で棚へ反映。論理FMT / Exp / Ren / Dup / Del も可能</td></tr>
         <tr><td><strong>Disk Images</strong></td><td>D77 / 2D 形式のディスクイメージを Drive 0 / Drive 1 にセット。セット時にファイル名を表示。Save ボタンで書き込み後イメージを .d77 保存（書き込み後は <code>*</code> を表示。自動では保存しません。Library に反映するには ⬆Commit、PC へ保存するには Save）。Eject ボタンで取り出し。セット中ディスクの情報（2D / 2DD など）を表示。読み書き状況とドライブ動作状態は画面下のステータスバーに表示</td></tr>
         <tr><td><strong>Tape Image</strong></td><td>T77 / WAV 形式のテープイメージをセット。REW（巻き戻し）、Eject ボタン。CMT LED 付き。録音→.t77 / 録音→.wav で書き込み内容を保存（録音クリアで消去）</td></tr>
@@ -1214,7 +1218,7 @@
         </ul>
 
         <h2>ジョイスティック</h2>
-        <p>PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティックとして使用できます。</p>
+        <p>PC のゲームパッドをジョイスティックとして使用できます。FM-7 / FM-77 では、電源を切った状態で Options の FM Sound Card を有効にしてから、電源を入れてください。</p>
         <ul>
         <li><strong>自動認識</strong> — ブラウザが対応するゲームパッドを接続すると、Options セクションの Joystick 1 / Joystick 2 のプルダウンに自動で一覧表示されます（一度割り当てたゲームパッドは、次に接続したときも同じポートへ自動で戻ります）</li>
         <li><strong>ポート選択</strong> — サイドパネルの Options セクションにある <strong>Joystick 1</strong> / <strong>Joystick 2</strong> のプルダウンで、接続中のゲームパッドをどちらのポートに割り当てるか選べます。1P用プログラムは通常 Joystick 1 を使用します</li>
@@ -1292,7 +1296,7 @@
         <h2>同梱互換 ROM セット</h2>
         <p class="md-note" style="font-size:0.85em;">本シミュレータには、独立実装の互換 ROM セット（本体は MIT License）を同梱しており、既定ではこの互換 ROM セットで動作します。
         ROM 本体と併せてライセンス文（LICENSE・その適用範囲を記した LICENSE-MIT.md）・同梱フォントの由来と原ライセンス文（LICENSE-FONT.md）・利用条件と来歴、字形の区分の詳細（docs/LEGAL.md）・検証用ハッシュ（SHA256SUMS）・説明（README.md）を
-        <code>assets/altroms/</code> に同梱しています。互換 ROM セットのソースと文書は配布元 <a href="https://github.com/7032JP/7032AltROMs/tree/v1.0.13" target="_blank" rel="noopener">7032 Alternative ROMs</a> にあります。</p>
+        <code>assets/altroms/</code> に同梱しています。互換 ROM セットのソースと文書は配布元 <a href="https://github.com/7032JP/7032AltROMs/tree/v1.0.14" target="_blank" rel="noopener">7032 Alternative ROMs</a> にあります。</p>
         <p class="md-note" style="font-size:0.85em;">ただし、<strong>漢字系 ROM（KANJI・KANJI2）に含まれる第三者素材由来の字形は、上記 MIT License の対象ではありません。</strong>
         独自字形と変換処理の適用条件は、同梱の <code>assets/altroms/LICENSE-MIT.md</code> / <code>assets/altroms/LICENSE-FONT.md</code> を参照してください。
         これらの文書に現れる相対パスは互換 ROM セット側の配布物（ソース一式）内のパスです。</p>
@@ -1698,8 +1702,7 @@ const ARROW_KEYS_AS_NUMERIC_PAD = {
 const arrowPadCheck = document.getElementById('arrowKeysNumericPad');
 // Name of the saved setting, the same as the checkbox.
 const ARROW_PAD_SETTING = 'arrowKeysNumericPad';
-// Where earlier sessions saved it: a setting of another name, and before that
-// a localStorage item. takeOverArrowPadSetting() moves the value over once.
+// Old setting key or localStorage item; takeOverArrowPadSetting() moves the value to the current key.
 const ARROW_PAD_OLD_SETTING = 'cursorToNumpad';
 const ARROW_PAD_OLD_ITEM = 'fm7_cursor_to_numpad';
 
@@ -2549,7 +2552,7 @@ for (const [filename, entry] of Object.entries(ROM_FILE_MAP)) {
 // 'user': 利用者の ROM ファイル (IndexedDB に保存) を使用。
 
 // ビルドスタンプ。
-const BUILD_STAMP = '20261213075222';
+const BUILD_STAMP = '20261221105340';
 
 const ALTROM_DIR = 'assets/altroms/';
 
@@ -3098,8 +3101,8 @@ setupIndividualROM(romKanji2Input,   (d) => fm7.loadKanji2ROM(d),  statusKanji2E
     if (['fm7','fm77','fm77av','fm77av20','fm77av20ex','fm77av40','fm77av40ex'].includes(mt)) {
         machineTypeSelect.value = mt;
     }
-    // Always apply once on startup so machine-dependent UI (status LED colors,
-    // panel visibility, title) reflects the current selection even on a fresh
+    // Always apply once on startup so machine-dependent UI (keyboard palette
+    // layout, panel visibility, title) reflects the current selection even on a fresh
     // load with no saved setting (default FM-7).
     updateMachineType();
     if (typeof updateRomInfo === 'function') updateRomInfo();
@@ -3162,7 +3165,7 @@ setupIndividualROM(romKanji2Input,   (d) => fm7.loadKanji2ROM(d),  statusKanji2E
     if ((await loadSetting('kanjiCard')) === false) kanjiCardCheck.checked = false;
 
     // Reconcile the joystick-port mouse options against the restored machine and card
-    // state (may fall the selection back to '(None)' on FM-7 without the card).
+    // state (may fall the selection back to '(None)' on FM-7 / FM-77 without the card).
     updateMouseModeAvailability();
 
     // Section collapse states
@@ -4605,7 +4608,8 @@ function setEmuState(state) {
 }
 
 // 電源投入前の判定と ROM Files 欄のバッジが共通で使う、必須の ROM の一覧。
-// 判定もバッジもこの一覧だけから作り、両者が食い違わないようにする。
+// 必須かどうかは、判定もバッジもこの一覧から決め、両者が食い違わないようにする
+// （「本体搭載」のバッジは getRomBuiltinNotes の一覧で足す）。
 // FBASIC30 と SUBSYS_C は常に必須。FM-7 / FM-77 は起動モードに合う BOOT も必須。
 // FM77AV 系は BOOT の代わりに INITIATE が必須で、Drive 0 にディスクがあるときは
 // SUBSYS_A / SUBSYS_B も必須。ここに無い ROM（KANJI など）は任意で、無ければ同梱互換で補う。
@@ -4649,7 +4653,8 @@ function getRomBuiltinNotes() {
     ];
 }
 
-// ROM Files 欄のバッジを判定と同じ一覧に合わせる。必須でない行は「任意」。
+// ROM Files 欄のバッジを更新する。必須の行は判定と同じ一覧の文言、必須でなく本体に
+// 載っている ROM の行は「本体搭載」、それ以外は「任意」。
 function updateRomBadges() {
     const ctx = getRomRequirementContext();
     const required = new Map(getRequiredRoms(ctx).map(r => [r.slot, r]));
@@ -5529,8 +5534,8 @@ _renderKeymap();
 // =========================================================================
 // PC software keyboard: make the Keyboard panel clickable.
 // Clicking a key on the FM-7 keyboard layout presses it on the simulator,
-// mirroring the mobile virtual keyboard (Shift is sticky, GRPH is momentary,
-// CAP/カナ/CTR toggle). In customize mode clicks pick the assignment target
+// mirroring the mobile virtual keyboard (Shift and CTR are sticky, GRPH is
+// momentary, CAP/カナ toggle). In customize mode clicks pick the assignment target
 // (handled above), so input is suppressed there.
 // =========================================================================
 // CTR は物理 Ctrl とキーボード図の CTR（スティッキー）をシミュレータ側がまとめて持つ
@@ -5797,15 +5802,15 @@ fm7._frameCallback = () => {
         document.getElementById('memWindowVal').textContent = mm.windowOn ? 'ON' : 'OFF';
         document.getElementById('memWindowOffsetVal').textContent = '$' + mm.windowOffset.toString(16).padStart(2, '0').toUpperCase();
 
-        const mmrMapLabel = document.getElementById('mmrMapLabel');
-        const mmrMapGrid  = document.getElementById('mmrMapGrid');
-        const physMapLabel = document.getElementById('physMapLabel');
-        const physMapGrid  = document.getElementById('physMapGrid');
-        mmrMapLabel.style.display = '';
-        mmrMapGrid.style.display  = '';
-        physMapLabel.style.display = '';
-        physMapGrid.style.display  = '';
-        // The physical map shows where the main CPU reads now: the MMR only
+        const bankPagesLabel = document.getElementById('bankPagesLabel');
+        const bankPagesList  = document.getElementById('bankPagesList');
+        const readTargetsLabel = document.getElementById('readTargetsLabel');
+        const readTargetsList  = document.getElementById('readTargetsList');
+        bankPagesLabel.style.display = '';
+        bankPagesList.style.display  = '';
+        readTargetsLabel.style.display = '';
+        readTargetsList.style.display  = '';
+        // The second list shows where the main CPU reads now: the MMR only
         // while it is enabled, the window over it, the initiator ROM over
         // both, and the BASIC ROM in the standard space when it is enabled.
         const hex5 = (v) => v.toString(16).toUpperCase().padStart(5, '0');
@@ -5822,33 +5827,33 @@ fm7._frameCallback = () => {
             return fm7.ex.physicalRegion(page)
                 || ((page << 12) < mm.physicalRamBytes ? 'ext RAM' : 'unmapped');
         };
-        let mmrRows = '';
-        let physRows = mm.mapping ? '' : 'MMR off: standard space\n';
+        let bankPagesText = '';
+        let readTargetsText = mm.mapping ? '' : 'MMR off: standard space\n';
         for (let seg = 0; seg < 16; seg++) {
             const phys = mm.pages[seg];
             const logHi = (seg * 0x1000).toString(16).toUpperCase().padStart(4, '0');
             const physPg = phys.toString(16).toUpperCase().padStart(2, '0');
             // MMR が掛かるのは $0000-$FBFF だけ。seg F は $F000-$FBFF までを示す。
             const logEnd = seg === 15 ? 0xFBFF : (seg * 0x1000) + 0xFFF;
-            mmrRows += `$${logHi}-$${logEnd.toString(16).toUpperCase().padStart(4,'0')} → page $${physPg}\n`;
+            bankPagesText += `$${logHi}-$${logEnd.toString(16).toUpperCase().padStart(4,'0')} → page $${physPg}\n`;
             const segName = `seg ${seg.toString(16).toUpperCase()}`;
             const tail = seg === 15 ? ' [$F000-$FBFF]' : '';
             if (initiatorShown && (seg === 6 || seg === 7)) {
-                physRows += `${segName} → initiator ROM${tail}\n`;
+                readTargetsText += `${segName} → initiator ROM${tail}\n`;
                 continue;
             }
             const page = mm.mapping ? phys : (0x30 | seg);
-            physRows += `${segName} → $${hex5(page << 12)} (${regionOf(page, seg)})${tail}\n`;
+            readTargetsText += `${segName} → $${hex5(page << 12)} (${regionOf(page, seg)})${tail}\n`;
             if (seg === 7 && mm.windowOn) {
                 const first = (0x7C00 + (mm.windowOffset << 8)) & 0xFFFF;
                 const last = (first + 0x3FF) & 0xFFFF;
-                physRows += `  window $7C00-$7FFF → $${hex5(first)}-$${hex5(last)} (${regionOf(first >> 12, -1)})\n`;
+                readTargetsText += `  window $7C00-$7FFF → $${hex5(first)}-$${hex5(last)} (${regionOf(first >> 12, -1)})\n`;
             }
         }
-        mmrRows  += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
-        physRows += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
-        mmrMapGrid.textContent  = mmrRows;
-        physMapGrid.textContent = physRows;
+        bankPagesText  += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
+        readTargetsText += '$FC00-$FFFF → fixed (not mapped by MMR)\n';
+        bankPagesList.textContent  = bankPagesText;
+        readTargetsList.textContent = readTargetsText;
 
         // Update palette mode label based on display mode
         const palModeLabel = document.getElementById('palModeLabel');
@@ -5884,14 +5889,14 @@ fm7._frameCallback = () => {
         analogPaletteSection.style.display = 'none';
         const palModeLabel2 = document.getElementById('palModeLabel');
         if (palModeLabel2) palModeLabel2.textContent = 'Digital 8 colors';
-        const mmrMapLabel = document.getElementById('mmrMapLabel');
-        const mmrMapGrid  = document.getElementById('mmrMapGrid');
-        const physMapLabel = document.getElementById('physMapLabel');
-        const physMapGrid  = document.getElementById('physMapGrid');
-        if (mmrMapLabel)  mmrMapLabel.style.display  = 'none';
-        if (mmrMapGrid)   mmrMapGrid.style.display   = 'none';
-        if (physMapLabel) physMapLabel.style.display = 'none';
-        if (physMapGrid)  physMapGrid.style.display  = 'none';
+        const bankPagesLabel = document.getElementById('bankPagesLabel');
+        const bankPagesList  = document.getElementById('bankPagesList');
+        const readTargetsLabel = document.getElementById('readTargetsLabel');
+        const readTargetsList  = document.getElementById('readTargetsList');
+        if (bankPagesLabel)  bankPagesLabel.style.display  = 'none';
+        if (bankPagesList)   bankPagesList.style.display   = 'none';
+        if (readTargetsLabel) readTargetsLabel.style.display = 'none';
+        if (readTargetsList)  readTargetsList.style.display  = 'none';
     }
 
 };
@@ -6893,8 +6898,9 @@ changelogModal.addEventListener('click', (e) => {
 const tapeManModal = document.getElementById('tapeManModal');
 const tapeManBody  = document.getElementById('tapeManBody');
 
-// Small markdown renderer covering what the manuals use: headings (h1-h3),
-// paragraphs, ordered/unordered lists, tables, blockquotes, fenced code blocks,
+// Small markdown renderer covering what the manuals use: headings (h1-h4),
+// paragraphs, ordered/unordered lists (an item indented deeper than the one
+// above it starts a nested list), tables, blockquotes, fenced code blocks,
 // horizontal rules, standalone images, and inline **bold** / `code` / [text](url).
 function parseManualMd(md, path) {
     // Resolve relative links and images against the manual's own directory
@@ -6904,11 +6910,14 @@ function parseManualMd(md, path) {
     const resolve = (h) => /^(?:[a-z][a-z0-9+.-]*:|#|\/)/i.test(h) ? h : new URL(h, baseUrl).href;
     const lines = md.split('\n');
     let html = '';
-    let state = 'none';   // 'none' | 'p' | 'ul' | 'ol' | 'table' | 'code'
+    let state = 'none';   // 'none' | 'p' | 'list' | 'table' | 'code'
+    // Open lists, outermost first: { tag: 'ul' | 'ol', indent: leading spaces }.
+    // The last <li> of each open list is left open so a nested list can go inside it.
+    const lists = [];
+    const popList = () => { html += '</li></' + lists.pop().tag + '>'; };
     const closeState = () => {
         if (state === 'p')     html += '</p>';
-        if (state === 'ul')    html += '</ul>';
-        if (state === 'ol')    html += '</ol>';
+        if (state === 'list')  while (lists.length) popList();
         if (state === 'table') html += '</table>';
         if (state === 'code')  html += '</code></pre>';
         state = 'none';
@@ -6935,6 +6944,7 @@ function parseManualMd(md, path) {
         // Horizontal rule
         if (/^-{3,}$/.test(line.trim())) { closeState(); html += '<hr>'; continue; }
         // Headings
+        if (/^#### /.test(line)) { closeState(); html += '<h4>' + inline(line.slice(5)) + '</h4>'; continue; }
         if (/^### /.test(line))  { closeState(); html += '<h3>' + inline(line.slice(4)) + '</h3>'; continue; }
         if (/^## /.test(line))   { closeState(); html += '<h2>' + inline(line.slice(3)) + '</h2>'; continue; }
         if (/^# /.test(line))    { closeState(); html += '<h1>' + inline(line.slice(2)) + '</h1>'; continue; }
@@ -6963,18 +6973,23 @@ function parseManualMd(md, path) {
             }
             continue;
         }
-        // Ordered list
-        const ol = /^(\d+)\.\s+(.+)$/.exec(line);
-        if (ol) {
-            if (state !== 'ol') { closeState(); html += '<ol>'; state = 'ol'; }
-            html += '<li>' + inline(ol[2]) + '</li>';
-            continue;
-        }
-        // Unordered list
-        const ul = /^[-*]\s+(.+)$/.exec(line);
-        if (ul) {
-            if (state !== 'ul') { closeState(); html += '<ul>'; state = 'ul'; }
-            html += '<li>' + inline(ul[1]) + '</li>';
+        // List item: "- ", "* " or "1. ", optionally indented.
+        const li = /^(\s*)([-*]|\d+\.)\s+(.+)$/.exec(line);
+        if (li) {
+            const indent = li[1].length;
+            const tag = /\d/.test(li[2]) ? 'ol' : 'ul';
+            if (state !== 'list') { closeState(); state = 'list'; }
+            while (lists.length && lists[lists.length - 1].indent > indent) popList();
+            const top = lists[lists.length - 1];
+            if (top && top.indent === indent && top.tag !== tag) popList();
+            const cur = lists[lists.length - 1];
+            if (cur && cur.indent >= indent) {
+                html += '</li>';
+            } else {
+                html += '<' + tag + '>';
+                lists.push({ tag, indent });
+            }
+            html += '<li>' + inline(li[3]);
             continue;
         }
         // Paragraph (concatenate consecutive lines).
@@ -7596,7 +7611,7 @@ function setScaleMode(mode, persist = true) {
 
 // ---- 起動モード (Boot Mode) のハードウェアパネル表示 ---------------------
 // 設定パネルの startupSystem ラジオ（非表示・委譲先）を唯一の状態源とし、
-// FM-7 (FM-7 / FM-NEW7 スキン) の DIP スイッチ・FM-77 の BOOT ボタン・FM77AV 系の BASIC/DOS
+// FM-7 (FM-7 / FM-NEW7 スキン) の DIP スイッチ・FM-77 の BASIC ボタン・FM77AV 系の BASIC/DOS
 // ボタンはいずれもラジオへ委譲する。実行中の切替可否も既存挙動
 // （実行中はロック）に従う。
 function hwCurrentBootMode() {
@@ -7650,7 +7665,7 @@ function hwSetBootMode(v) {
     hwUpdateBootMode();
 }
 
-// ---- 保存済み UI 設定の復元（スキン・表示倍率） ---------------------------
+// ---- 保存済み UI 設定の復元（スキン・表示倍率・画面の回転） ----------------
 (async () => {
     try {
         const savedSkins = await loadSetting('uiSkins');
@@ -7729,8 +7744,8 @@ if (updateDismissBtn) {
 window.webm7ShowUpdateBar    = showUpdateBar;
 window.webm7HasVolatileState = emuHasVolatileState;
 
-// 操作の案内（電源のバルーンと初回操作の案内）。スキンと電源表示の初期化が
-// 済んだ後で始め、最初の位置決めを正しい操作部に対して行う。
+// 操作の案内（電源のバルーンと初回操作の案内）を始める。スキンの復元が後から
+// 済んだときは、案内の側が表示の変化を見て位置を決め直す。
 initGuideBalloons();
 
 </script>

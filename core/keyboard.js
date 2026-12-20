@@ -380,7 +380,7 @@ class ScanCodeOutbox {
         this.count = 0;
     }
 }
-/** Keys that never repeat (shift and lock keys). */
+/** Keys that never repeat (shift and lock keys, and INS). */
 const NEVER_REPEAT = new Set(['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight',
     'AltLeft', 'AltRight', 'CapsLock', 'KanaMode', 'Insert']);
 /** Host keys of the kana key. */
@@ -450,9 +450,14 @@ export class Keyboard {
         // Track currently held keys for release handling.
         /** @type {Set<string>} set of KeyboardEvent.code values currently held */
         this._heldKeys = new Set();
-        /** @type {Map<string, number>} code sent when each held key went down */
+        /**
+         * Scan code sent when each held key went down. Keys in MODIFIER_SCAN
+         * and keys pressed in ASCII mode have no entry; _mapKey() gives their
+         * break code.
+         * @type {Map<string, number>}
+         */
         this._sentOnPress = new Map();
-        /** Physical SHIFT / CTRL keys held (they have no code of their own). */
+        /** Physical SHIFT / CTRL keys held (in ASCII mode they send no code of their own). */
         this._heldModifiers = new Set();
 
         // --- LED toggle states ---
@@ -570,7 +575,7 @@ export class Keyboard {
         if (event.preventDefault) event.preventDefault();
         this._heldKeys.add(code);
         const sent = keyCode & (this._useScanCodes ? 0x7F : 0x1FF);
-        this._sentOnPress.set(code, sent);
+        if (this._useScanCodes) this._sentOnPress.set(code, sent);
         this._emit(sent);
         this._armRepeat(code, sent);
     }
@@ -699,13 +704,14 @@ export class Keyboard {
         if (keyCode === FM7_KEY_NONE) return;
         this._heldKeys.add(code);
         const sent = keyCode & (this._useScanCodes ? 0x7F : 0x1FF);
-        this._sentOnPress.set(code, sent);
+        if (this._useScanCodes) this._sentOnPress.set(code, sent);
         this._emit(sent);
         this._armRepeat(code, sent);
     }
 
     /**
-     * Simulate a key release from a virtual keyboard.
+     * Simulate a key release from a virtual keyboard. When break codes are
+     * enabled, sends the break code of the code the key sent when pressed.
      *
      * @param {string} code - KeyboardEvent.code string
      */
@@ -713,6 +719,7 @@ export class Keyboard {
         if (code === 'AltLeft') this.graphMode = false;
         if (!this._heldKeys.has(code)) return;
         this._heldKeys.delete(code);
+        const sentOnPress = this._sentOnPress.get(code);
         this._sentOnPress.delete(code);
         if (this._repeating && this._repeating.code === code) this._repeating = null;
 
@@ -721,7 +728,7 @@ export class Keyboard {
         if (code !== 'AltLeft') this._ctrlSticky = false;
 
         if (this._enableBreakCodes) {
-            const keyCode = this._mapKey(code, false, ctrl);
+            const keyCode = sentOnPress ?? this._mapKey(code, false, ctrl);
             if (keyCode !== FM7_KEY_NONE) this._emit((keyCode & 0x7F) | FM7_KEY_BREAK);
         }
         if (code !== 'AltLeft') this._stickyCtrlBreak();

@@ -59,7 +59,7 @@ export class PSGCore {
 
         // --- Clock ratios (synthesis-clock == 1.2288 MHz) ---
         this._ticksPerSample    = (PSG_CLOCK / CLOCK_DIV) / SAMPLE_RATE;
-        this._cpuToPsgRatio     = 0;   // set by setTickRate()
+        this._tickToPsgRatio    = 0;   // set by setTickRate()
     }
 
     // =====================================================================
@@ -68,7 +68,7 @@ export class PSGCore {
 
     /** Rate of the time units passed to step() (master clock periods). */
     setTickRate(hz) {
-        this._cpuToPsgRatio = PSG_CLOCK / hz;
+        this._tickToPsgRatio = PSG_CLOCK / hz;
     }
 
     reset() {
@@ -323,15 +323,15 @@ export class PSG extends PSGCore {
     }
 
     /**
-     * Advance the PSG by `cpuCycles` worth of audio and fill the sample
+     * Advance the PSG by `ticks` master clock periods (see setTickRate) and fill the sample
      * staging buffer.
      * Must be called regularly from the frame loop.
      */
-    step(cpuCycles) {
+    step(ticks) {
         if (!this._audioCtx) return;
 
-        // Convert CPU cycles to PSG internal ticks (1.2288 MHz / 8)
-        this._accum += cpuCycles * this._cpuToPsgRatio / CLOCK_DIV;
+        // Convert master clock periods to PSG internal ticks (1.2288 MHz / 8)
+        this._accum += ticks * this._tickToPsgRatio / CLOCK_DIV;
         const tps = this._ticksPerSample;
 
         let len = this._sampleLen;

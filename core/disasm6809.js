@@ -3,8 +3,8 @@
 // =============================================================================
 // disasm6809.js — reading 6809 code back as text (for a debugger)
 //
-//   The instruction set comes from isa_tables.generated.js, made from
-//   isa/mc6809.yaml; nothing here lists the codes.
+//   The instruction set comes from isa_tables.generated.js; nothing here lists
+//   the codes.
 //
 //   A $10 / $11 prefix followed by a byte that has no code on that page is
 //   read the way the CPU runs it: as the page 1 instruction of that byte,
@@ -37,7 +37,7 @@ function registerList(order, postbyte) {
 
 /**
  * Operand of an indexed instruction whose postbyte is at `at`.
- * @returns {{ text: string, extra: number, undefinedCode: boolean, pcRelative: number }}
+ * @returns {{ text: string, extra: number, undefinedCode: boolean, pcRelative: number|null }}
  *   extra: offset bytes after the postbyte; pcRelative: offset from the end of
  *   the instruction for the PCR forms, or null
  */
@@ -81,7 +81,8 @@ function indexedOperand(read, at, endBeforeOffset) {
  * @returns {{ addr: number, length: number, bytes: number[], mnemonic: string, operand: string,
  *   text: string, kind: string, target: number|null, undefinedCode: boolean }}
  *   kind: 'call', 'swi', 'return', 'jump', 'branch' or 'other'; target: the
- *   address a call, jump or branch goes to when the instruction itself tells it
+ *   destination of an extended or relative call, jump or branch; null for
+ *   every other operand form, including n,PCR
  */
 export function decodeInstruction(read, addr) {
     addr &= 0xFFFF;
@@ -158,8 +159,9 @@ export function decodeInstruction(read, addr) {
 /**
  * Read `count` instructions from `addr`, with `before` instructions in front
  * of it. The ones in front are found by reading again from earlier
- * addresses until a reading lands on `addr`; the reading that starts the
- * farthest back and still lands there is kept.
+ * addresses until a reading lands on `addr`. Of the readings that land on `addr`, the
+ * farthest one with at least `before` instructions is used; if none has
+ * that many, the one with the most instructions is used.
  */
 export function listInstructions(read, addr, count, before = 0) {
     addr &= 0xFFFF;
@@ -192,7 +194,7 @@ export function listInstructions(read, addr, count, before = 0) {
 
 // ---- quick look at the code at an address (for stepping and the call stack) ----
 
-/** Classes codeClass() answers. */
+/** Classes of an instruction. codeClass() answers all of them but CODE_PULL_S, which it turns into CODE_RETURN or CODE_OTHER. */
 export const CODE_OTHER = 0;
 export const CODE_CALL = 1;        // JSR / BSR / LBSR
 export const CODE_SWI = 2;         // SWI / SWI2 / SWI3

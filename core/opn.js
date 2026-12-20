@@ -73,7 +73,7 @@ const SUSTAIN_LEVEL_TABLE = [
      32,  36,  40,  44,  48,  52,  56, 124,
 ];
 
-// Key scale: F-number (bits 7..13) -> key code (0..31)
+// Key scale: block and F-number together (bits 7..13) -> key code (0..31)
 const KEY_SCALE_TABLE = new Uint8Array([
       0,   0,   0,   0,   0,   0,   0,   1,   2,   3,   3,   3,   3,   3,   3,   3,
       4,   4,   4,   4,   4,   4,   4,   5,   6,   7,   7,   7,   7,   7,   7,   7,

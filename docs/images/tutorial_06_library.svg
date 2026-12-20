@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 480" width="880" height="480">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 504" width="880" height="504">
   <title>Library とドライブの関係図。棚からドライブやテープへ挿入し、Commit で棚へ反映、Save または Exp で PC へ書き出す</title>
   <defs>
     <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
@@ -11,7 +11,7 @@
       <path d="M0,0 L8,4 L0,8 z" fill="#bc4c00"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="880" height="480" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="504" fill="#ffffff"/>
   <text x="440" y="30" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2328" text-anchor="middle">Library（ブラウザ内の仮想メディアの棚）とドライブの関係</text>
 
   <!-- PC ファイル -->
@@ -57,11 +57,12 @@
   <text x="644" y="186" font-family="sans-serif" font-size="13" font-weight="bold" fill="#bc4c00" text-anchor="middle">⬆Commit</text>
 
   <!-- 説明帯 -->
-  <rect x="40" y="310" width="800" height="64" rx="8" fill="#f6f8fa" stroke="#8250df" stroke-width="1.5"/>
-  <text x="60" y="336" font-family="sans-serif" font-size="13" fill="#1f2328">・棚での変更も BASIC からのディスクへの書き込み（SAVE 等）も、ブラウザ内に保持されます</text>
-  <text x="60" y="360" font-family="sans-serif" font-size="13" fill="#1f2328">・ドライブ側の変更は ⬆Commit、または差し替え・取り出し時の確認で棚へ反映（Save より先に行います）</text>
+  <rect x="40" y="310" width="800" height="88" rx="8" fill="#f6f8fa" stroke="#8250df" stroke-width="1.5"/>
+  <text x="60" y="336" font-family="sans-serif" font-size="13" fill="#1f2328">・棚での変更（取り込み・新規作成・名前変更・Commit 等）は、ブラウザ内に保存されます</text>
+  <text x="60" y="360" font-family="sans-serif" font-size="13" fill="#1f2328">・BASIC からドライブのディスクへの書き込み（SAVE 等）は、Commit か Save をする前にページを閉じると失われます</text>
+  <text x="60" y="384" font-family="sans-serif" font-size="13" fill="#1f2328">・ドライブ側の変更は ⬆Commit、または差し替え・取り出し時の確認で棚へ反映（Save より先に行います）</text>
 
-  <rect x="40" y="390" width="800" height="64" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="1.5"/>
-  <text x="60" y="416" font-family="sans-serif" font-size="13" font-weight="bold" fill="#bc4c00">変更はブラウザ内に保持されます。PC へ保存するには Save または Library の Exp で書き出してください。</text>
-  <text x="60" y="440" font-family="sans-serif" font-size="13" fill="#1f2328">テープへの録音は 録音→.t77 / 録音→.wav で保存します。元のファイルを残す場合は別名で保存してください。</text>
+  <rect x="40" y="414" width="800" height="64" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="60" y="440" font-family="sans-serif" font-size="13" font-weight="bold" fill="#bc4c00">PC へ保存するには Save または Library の Exp で書き出してください。</text>
+  <text x="60" y="464" font-family="sans-serif" font-size="13" fill="#1f2328">テープへの録音は 録音→.t77 / 録音→.wav で保存します。元のファイルを残す場合は別名で保存してください。</text>
 </svg>

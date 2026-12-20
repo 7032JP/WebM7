@@ -75,7 +75,7 @@ const D77_MEDIA_2DD = 0x10;          // header media type of a 2DD disk
 const hexByte = (v) => '$' + (v & 0xFF).toString(16).toUpperCase().padStart(2, '0');
 const hexWord = (v) => '$' + (v & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
 
-// Trace words for the command byte (upper 4 bits) and the status bits.
+// Trace words for the command byte (upper 4 bits).
 const COMMAND_WORDS = ['restore', 'seek', 'step', 'step', 'step-in', 'step-in', 'step-out', 'step-out',
                        'read', 'read-multi', 'write', 'write-multi', 'read-id', 'interrupt',
                        'read-track', 'write-track'];
@@ -129,8 +129,7 @@ export class FloppyImage {
 
         // The D77 disk image format fixes the header layout: name (17 bytes,
         // null-terminated) at 0, write-protect at $1A, media type at $1B,
-        // image size at $1C, track offset table from $20. The offsets are a
-        // requirement of reading existing images.
+        // image size at $1C, track offset table from $20.
         // Parse disk name (up to 17 bytes, null-terminated; bytes kept as-is)
         let nameBytes = [];
         for (let i = 0; i < 17; i++) {
@@ -553,7 +552,7 @@ export class FDC {
         this.delayCycles = 0;       // Remaining delay in ticks (see FDC.setTickRate)
         this.cyclesToDrq = 0;       // Cycles between DRQ assertions
 
-        // Fast-read mode selects accelerated STEP_RATES.
+        // Fast-read mode selects the accelerated step rates (STEP_RATES_FAST).
         // When disabled, use MB8877 timing (STEP_RATES_REAL).
         this.fastReadMode = true;
 
@@ -743,7 +742,9 @@ export class FDC {
     // 15 ms at 2 MHz, 30 ms with the 1 MHz clock.
     static HEAD_SETTLE_US = 30000;
     static HEAD_SETTLE_CYCLES = 0;
-    // fastReadMode ON: short end-of-seek waits (moved / not moved).
+    // fastReadMode ON: short waits at the end of a Type I command. The first
+    // applies with V = 1, moved or not; the second with V = 0 when the head
+    // stayed put. With V = 0 a command that moved the head ends at once.
     static SEEK_END_FAST_MOVED_US = 1000;
     static SEEK_END_FAST_STAY_US = 100;
     static SEEK_END_FAST_MOVED_CYCLES = 0;
@@ -782,7 +783,7 @@ export class FDC {
 
     /**
      * Effective Type-I step delay in ticks for the current step-rate flag.
-     * Fast-read mode ON → accelerated STEP_RATES; OFF → realistic MB8877 rates.
+     * Fast-read mode ON: STEP_RATES_FAST; OFF: STEP_RATES_REAL.
      */
     _stepDelayCycles() {
         return this.fastReadMode
@@ -1538,13 +1539,13 @@ export class FDC {
     }
 
     /**
-     * Compute rotational latency to reach the target sector from the
-     * current disk rotation phase.  The disk spins
-     * continuously at 300 RPM; the time to reach a given sector depends
-     * on where the head is in the rotation when the command is issued.
+     * Compute rotational latency to reach the target sector.  The disk
+     * spins continuously at 300 RPM; the time to reach a given sector
+     * depends on where the head is in the rotation when the search begins,
+     * phaseOffsetCycles after the current position.
      *
-     * Returns the wait from the current rotation position to the target
-     * sector, in ticks.
+     * Returns the wait from that point to the target sector, in ticks;
+     * phaseOffsetCycles itself is not included.
      */
     _rotationalLatency(phaseOffsetCycles = 0) {
         const rev = FDC.REVOLUTION_CYCLES;
@@ -1969,7 +1970,7 @@ export class FDC {
         } else {
             // Transfer complete
             if (this.cmdFlags.m) {
-                // Multi-sector: advance to next sector with rotational delay
+                // Multi-sector: advance to next sector after the fixed inter-sector gap
                 this._note('next', {
                     moved: this._sectorBytes, lost: this._lostDataCount || 0, sector: this.sectorReg + 1,
                 });
@@ -2046,7 +2047,7 @@ export class FDC {
         } else {
             // Sector write complete
             if (this.cmdFlags.m) {
-                // Multi-sector: advance to next sector with rotational delay
+                // Multi-sector: advance to next sector after the fixed inter-sector gap
                 this.sectorReg++;
                 this.drqFlag = false;
                 this.statusReg = STATUS.BUSY;  // BUSY but no DRQ during gap

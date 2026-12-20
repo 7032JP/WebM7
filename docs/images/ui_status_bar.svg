@@ -11,7 +11,7 @@
   <text x="39" y="117" font-family="sans-serif" font-size="14" fill="#ffffff">Drv1</text>
   <circle cx="87" cy="112" r="5" fill="#57606a" stroke="#f6f8fa" stroke-width="1.5"/>
   <text x="99" y="117" font-family="sans-serif" font-size="14" fill="#ffffff">DMAC</text>
-  <circle cx="155" cy="112" r="5" fill="#57606a" stroke="#f6f8fa" stroke-width="1.5"/>
+  <circle cx="155" cy="112" r="5" fill="#ffcc33" stroke="#f6f8fa" stroke-width="1.5"/>
   <text x="167" y="117" font-family="sans-serif" font-size="14" fill="#ffffff">Drv0</text>
   <circle cx="215" cy="112" r="5" fill="#57606a" stroke="#f6f8fa" stroke-width="1.5"/>
   <text x="227" y="117" font-family="sans-serif" font-size="14" fill="#ffffff">DMAC</text>
