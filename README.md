@@ -336,7 +336,7 @@ WebM7 に関心をお寄せいただき、ありがとうございます。受�
 
 ### fork して改修される場合
 
-ご自身で fork（GitHub 上で複製）して、各部分のライセンスに沿って自由に改修、再配布していただけます。[MIT License](LICENSE) の部分は、複製や再配布の際に、著作権表示とライセンスの全文を残してください。FM 音源の移植部（`core/opn.js`）や、同梱の互換 ROM に入っている漢字の字形など、MIT License とは別の条件が適用される部分があります。どの部分にどの条件が適用されるかは、[LICENSE-MIT.md](LICENSE-MIT.md) の「ライセンスの案内」の表でご確認ください。
+ご自身で fork（GitHub 上で複製）して、各部分のライセンスに沿って自由に改修、再配布していただけます。[MIT License](LICENSE) の部分は、複製や再配布の際に、著作権表示とライセンスの全文を残してください。FM 音源の移植部（`core/opn_fm.js`）や、同梱の互換 ROM に入っている漢字の字形など、MIT License とは別の条件が適用される部分があります。どの部分にどの条件が適用されるかは、[LICENSE-MIT.md](LICENSE-MIT.md) の「ライセンスの案内」の表でご確認ください。
 
 ## ライセンス
 
@@ -346,7 +346,7 @@ WebM7 に関心をお寄せいただき、ありがとうございます。受�
 
 配布物に含まれる第三者のコード・素材には、それぞれ別のライセンスが適用されます。区分の一覧は [LICENSE-MIT.md](LICENSE-MIT.md) の「ライセンスの案内」の表にあり、詳細は次の各文書を参照してください。
 
-- FM 音源の移植部（core/opn.js のファイル全体）は "FM Sound Generator" (fmgen) Copyright (C) by cisc 1998, 2003 の移植で、MIT License の対象ではなく、原典の利用条件だけが適用されます（原文は core/fmgen_readme.txt を同梱）。詳細は [LICENSE-fmgen.md](LICENSE-fmgen.md)。
+- FM 音源の移植部（core/opn_fm.js のファイル全体）は ymfm（Copyright (c) 2021, Aaron Giles）の移植で、MIT License の対象ではなく、BSD 3-Clause License が適用されます（全文は [LICENSE-ymfm.md](LICENSE-ymfm.md)）。
 - 同梱の互換 ROM セット（`assets/altroms/`）の条件は、同梱の `assets/altroms/LICENSE` に従います。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)。
 - 互換 ROM セットの漢字系 ROM に含まれる第三者素材由来の字形は MIT License の対象外です。詳細は [LICENSE-Shinonome.md](LICENSE-Shinonome.md)。
 
