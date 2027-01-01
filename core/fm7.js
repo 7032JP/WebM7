@@ -368,7 +368,7 @@ export class FM7 {
         // onHwWarn(code, message) reports hardware access warnings.
         this.hwStrict = {
             romWriteProtect: true,  // writes to $8000-$FBFF ignored while ROM overlay active
-            keyEncHandshake: true,  // code-system switch needs the $D432 ENCSTA handshake
+            keyEncHandshake: true,  // a later byte of a $D431 command needs a $D432 read in between
             fdcSpinup:       false, // cold motor spin-up delay (disabled by default)
         };
         this.onHwWarn = null;       // (code, message) => void
@@ -770,14 +770,14 @@ export class FM7 {
 
     /**
      * True when the main CPU address `addr` is outside the I/O page
-     * ($FD00-$FDFF). The sub CPU space seen through the MMR or the window
+     * ($FD00-$FDFF). The sub CPU space seen through the MMR
      * is not excluded here; callers check it with _debugSubAddress.
      */
     _debugAccessible(addr) {
         return (addr >> 8) !== (IO_BASE >> 8);
     }
 
-    /** Sub CPU address the main CPU address `addr` reaches through the MMR or the window, or -1. */
+    /** Sub CPU address the main CPU address `addr` reaches through the MMR, or -1 (the window never reaches the sub CPU space). */
     _debugSubAddress(addr) {
         if (addr >= RESIDENT_FIRST) return -1;
         const phys = this._translateMainAddress(addr);
@@ -787,7 +787,7 @@ export class FM7 {
     /**
      * Read the byte at main CPU address `addr` for a debugger, without side
      * effects and without taking time. The I/O page reads $FF. An address
-     * the MMR or the window maps to the sub CPU space is read with peekSub
+     * the MMR maps to the sub CPU space is read with peekSub
      * while the sub CPU is held by HALT, and reads $FF otherwise; this is
      * checked before any ROM, so it can differ from what the main CPU reads
      * while the initiator ROM is shown. Other addresses read as the main
@@ -951,7 +951,7 @@ export class FM7 {
             return this.keyboard.readKeyData();
         }
 
-        // $FD02 read: bit 7 = cassette data input, bit 1 = printer, bit 0 = printer ACK
+        // $FD02 read: bit 7 = cassette data input; the other bits read 1
         if (addr === FD02_KEY_IRQ_MASK) {
             let val = 0x7F; // bit 7 is set from the cassette input below
             // bit 7: cassette data input (from tape)
@@ -1215,7 +1215,7 @@ export class FM7 {
         }
 
         // $FD37: Multi-page register (main CPU side access)
-        // Controls which color planes are visible (bit=1 → plane disabled)
+        // bits 2-0 close planes to the CPU, bits 6-4 hide planes on the screen (1 = disabled)
         if (addr === 0xFD37) {
             if (this.display.planeMaskBits !== val) {
                 this.display.planeMaskBits = val;
@@ -1779,7 +1779,7 @@ export class FM7 {
         // frame; the keyboard's gaps are also kept in emulated µs.
         // The release is held while the sub CPU is busy with a command that
         // does not read the keyboard (see _autoTypeHeld).
-        this.scheduler.setRepeatingEvent('autotype', 16667, () => {
+        this.scheduler.setRepeatingEvent('queuedtext', 16667, () => {
             this.keyboard.advanceAutoType(16667, !this._autoTypeHeld());
         });
 
@@ -2228,7 +2228,8 @@ export class FM7 {
 
     /** Check all IRQ/FIRQ sources and assert on CPUs */
     _checkAndAssertInterrupts() {
-        // Main CPU IRQ: timer, keyboard, FDC, OPN timers
+        // Main CPU IRQ: timer, keyboard, FDC, OPN timers, mouse set card timer,
+        // DMA controller
         // 6809 IRQ is level-triggered: asserted while source is active,
         // de-asserted when all sources go inactive.
         let mainIrq = false;
@@ -2418,7 +2419,7 @@ export class FM7 {
      * still latched keeps the reset CPU stopped.
      */
     _restartSubSystem() {
-        this.display.initForSubReset();   // $D408, $D409, $D40D, $D40E/$D40F, $D430 DB/AB/OA
+        this.display.initForSubReset();   // $D408, $D409, $D40D, $D40E/$D40F, $D42F, $D430 DB/AB/OA
         this._busyToMain = true;          // $D40A: BUSY
         this._haltTakenSerial = this._readySerial = this._ifaceSerial = 0;
         this._subNmiBlocked = false;     // $D430 bit 7
@@ -2795,10 +2796,9 @@ export class FM7 {
     }
 
     /**
-     * Record the machine type and the flags the run loop asks for on every
-     * instruction (isFM77AV, isAV40, hasDmaController). They are worked out
-     * here once instead of on each call; the model changes only through
-     * this method.
+     * Record the machine type and the flags derived from it (isFM77AV,
+     * isAV40, hasDmaController). They are worked out here once instead of on
+     * each call; the model changes only through this method.
      */
     _setModel(type) {
         this._model = type;
@@ -2824,7 +2824,7 @@ export class FM7 {
         return this._isAV40;
     }
 
-    /** @returns {boolean} true if FM77AV40EX (the machine with the extended sub ROM) */
+    /** @returns {boolean} true if FM77AV40EX */
     get isAV40EX() {
         return this._model === MACHINE_FM77AV40EX;
     }
@@ -2964,7 +2964,7 @@ export class FM7 {
     // =========================================================================
 
     /**
-     * Load a D77 disk image into a drive.
+     * Load a disk image (HFE, D77 or raw 2D/2DD, told apart by its contents) into a drive.
      * @param {number} driveNum - Drive number (0-3)
      * @param {ArrayBuffer} data - Disk image data
      * @param {number} [slotIndex=0] - Disk to put in the drive when the image
@@ -3081,7 +3081,8 @@ export class FM7 {
         this._ssgRegisters.fill(0);
         this.soundPorts.reset();
 
-        // EX-series registers return to $00; their memories are kept (exseries.js)
+        // EX-series registers return to $00; their memories are kept, except the
+        // banked $C000 RAM cleared below (exseries.js)
         this.ex.resetRegisters();
 
         // FM77AV specific reset

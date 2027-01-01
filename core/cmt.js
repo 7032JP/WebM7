@@ -976,7 +976,7 @@ export class CMT {
      * the carrier's own 2:1 short/long ratio) and re-emit each cycle at the
      * canonical short/long width, normalising the timing while preserving the
      * raw bits (no byte framing — the loader reads it directly).
-     * @returns {number[]} uint16 pulse list (canonical ticks)
+     * @returns {number[]} uint16 pulse list (demod width units)
      */
     _wavRawRegionPulses(smp, start, end) {
         const pos = [];

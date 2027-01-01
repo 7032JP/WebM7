@@ -60,6 +60,7 @@ core/               エンジン（ブラウザに依存しない中核）とブ
   debug_expr.js     デバッガの条件式の評価
   disasm6809.js     MC6809 の逆アセンブラ
   isa_tables.generated.js  逆アセンブラの命令表（生成物）
+  fmgen_readme.txt  FM 音源の移植元の利用条件の原文
   [ブラウザ結合部: DOM / Canvas / Web Audio を扱う。index.html はここから FM7Browser を生成する]
   fm7_browser.js    FM7 をブラウザに結び付ける（キー・フォーカスイベント、描画ループ、ゲームパッド、BEEP、音声の開始）
   display_canvas.js Canvas への画面出力
@@ -78,7 +79,7 @@ core/               エンジン（ブラウザに依存しない中核）とブ
 | 要素 | DOM | 役割 |
 |---|---|---|
 | ヘッダー | `.app-header` / `#machineTabs` / `#skinChips` / `#capBadgeRow` | 機種タブ、スキン切り替え、能力バッジ、RAM / VRAM 容量表示（幅の狭い画面・タッチ端末では非表示） |
-| ハードウェアパネル | `#hwPanel`（`#hwTower` / `#hwBar`） | 電源・リセット・起動モード・ドライブの操作部。機種ごとの配色 |
+| ハードウェアパネル | `#hwPanel`（FM-7 は `#hwTowerBand` と `#hwTower`、それ以外の機種は `#hwBar`） | 電源・リセット・起動モード・ドライブの操作部。FM-7 では電源・リセット・起動モードが `#hwTowerBand`（画面下の上面帯）、ドライブが `#hwTower`（画面右の外付けユニット）にあります。機種ごとの配色 |
 | サイドパネル | `.side-panel` の各 `.sp-section` | Options / ROM Files / Library / Disk Images / Tape Image / BASIC Paste |
 
 ![図: ハードウェアパネルとステータスバーの各部。電源、リセット、起動モード、ドライブ、イジェクト、ステータスバー](docs/images/ui_front_panel.svg)
@@ -96,11 +97,11 @@ core/               エンジン（ブラウザに依存しない中核）とブ
 |------|-----------|------|-----------|
 | FM-7 | 640×200 8色 | PSG (AY-3-8910)。FM 音源カード (OPN) はオプション | ASCIIコード |
 | FM-77 | 640×200 8色 | PSG (AY-3-8910)。FM 音源カード (OPN) はオプション | ASCIIコード |
-| FM77AV | 640×200 8色 / 320×200 4096色 | PSG + OPN FM (YM2203) | スキャンコード |
-| FM77AV20 | FM77AV + 2DD 対応。第 2 水準漢字は日本語拡張カードを足したときだけ（ROM Files 欄に行は無く、Folder の読み込みでだけ使える） | PSG + OPN FM (YM2203) | スキャンコード |
-| FM77AV20EX | FM77AV20 + DMAC・高速MMR。第 2 水準漢字は FM77AV20 と同じ | PSG + OPN FM (YM2203) | スキャンコード |
-| FM77AV40 | 640×200 / 320×200 4096色 / 262,144色 / 640×400 8色、2DD、DMAC、KANJI2.ROM（第 2 水準漢字 ROM） | PSG + OPN FM (YM2203) | スキャンコード |
-| FM77AV40EX/SX | FM77AV40 + EXTSUB.ROM（拡張サブシステム ROM）。ハードウェアウィンドウは未対応（設定を受け付けるだけ） | PSG + OPN FM (YM2203) | スキャンコード |
+| FM77AV | 640×200 8色 / 320×200 4096色 | PSG + OPN FM (YM2203) | ASCIIコード（ソフトウェアの指定でスキャンコードへ切り替え） |
+| FM77AV20 | FM77AV + 2DD 対応。第 2 水準漢字は日本語拡張カードを足したときだけ（ROM Files 欄に行は無く、Folder の読み込みでだけ使える） | PSG + OPN FM (YM2203) | ASCIIコード（ソフトウェアの指定でスキャンコードへ切り替え） |
+| FM77AV20EX | FM77AV20 + DMAC・高速MMR。第 2 水準漢字は FM77AV20 と同じ | PSG + OPN FM (YM2203) | ASCIIコード（ソフトウェアの指定でスキャンコードへ切り替え） |
+| FM77AV40 | 640×200 8色 / 320×200 4096色・262,144色 / 640×400 8色、2DD、DMAC、KANJI2.ROM（第 2 水準漢字 ROM） | PSG + OPN FM (YM2203) | ASCIIコード（ソフトウェアの指定でスキャンコードへ切り替え） |
+| FM77AV40EX/SX | FM77AV40 + 高速MMR・EXTSUB.ROM（拡張サブシステム ROM）・DICROM.ROM（辞書 ROM）。ハードウェアウィンドウは未対応（設定を受け付けるだけ） | PSG + OPN FM (YM2203) | ASCIIコード（ソフトウェアの指定でスキャンコードへ切り替え） |
 
 ## ライセンス
 

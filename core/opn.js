@@ -21,7 +21,7 @@
 // count at the timer reference clock; otherwise they count CPU cycles.
 // =============================================================================
 
-import { PSGCore } from './psg.js';
+import { PSGCore, OutputCoupling } from './psg.js';
 
 const MASTER_CLOCK  = 1228800;
 // Timer reference clock.
@@ -48,7 +48,7 @@ const LOG_TO_LIN_SIZE  = 0x1000 * 2;
 
 // One full turn of the phase is 2^(20 + PHASE_EXTRA_BITS).
 const PHASE_TO_SINE_SHIFT = 20 + PHASE_EXTRA_BITS - SINE_INDEX_BITS;
-// Shift from an operator output to the envelope count of one turn.
+// Shift from an operator output to phase counter units.
 const OUTPUT_TO_ENV_SHIFT = (20 + PHASE_EXTRA_BITS) - 13;
 const INPUT_TO_SINE_SHIFT = PHASE_TO_SINE_SHIFT - (2 + OUTPUT_TO_ENV_SHIFT);
 
@@ -73,7 +73,7 @@ const SUSTAIN_LEVEL_TABLE = [
      32,  36,  40,  44,  48,  52,  56, 124,
 ];
 
-// Key scale: F-number (bits 7..13) -> key code (0..31)
+// Key scale: block and F-number together (bits 7..13) -> key code (0..31)
 const KEY_SCALE_TABLE = new Uint8Array([
       0,   0,   0,   0,   0,   0,   0,   1,   2,   3,   3,   3,   3,   3,   3,   3,
       4,   4,   4,   4,   4,   4,   4,   5,   6,   7,   7,   7,   7,   7,   7,   7,
@@ -317,9 +317,9 @@ class FMOperator {
         this.outputVal = this.prevSample = 0;
     }
 
-    /** Non-zero while the envelope is not OFF. */
+    /** True while the envelope is not OFF. */
     isActive() {
-        return this.egStage - ENV_PHASE_OFF;
+        return this.egStage !== ENV_PHASE_OFF;
     }
 
     // --- Parameters ---
@@ -390,7 +390,7 @@ class FMOperator {
                 break;
             case ENV_PHASE_DECAY:
                 this._configureEnvRate(this._scaledRate(this.decayRate));
-                this.envLevelNextThreshold = this.sustainLevel * 8;
+                this.envLevelNextThreshold = this._decayEnd();
                 break;
             case ENV_PHASE_SUSTAIN:
                 this._configureEnvRate(this._scaledRate(this.sustainRate));
@@ -400,7 +400,7 @@ class FMOperator {
                 break;
         }
 
-        if (this.ssgMode && this.egStage !== ENV_PHASE_RELEASE) this._loadSsgPart();
+        if (this._isShaped()) this._loadSsgPart();
         this._refreshEnvOutput();
     }
 
@@ -409,9 +409,20 @@ class FMOperator {
         return rate ? _clampLow(63, rate + this.keyScaleAdjust) : 0;
     }
 
+    /** The level where the decay ends; an SSG-EG shape turns at 0x200 at the latest. */
+    _decayEnd() {
+        const end = this.sustainLevel * 8;
+        return this.ssgMode ? _clampLow(end, 0x200) : end;
+    }
+
     _configureEnvRate(rate) {
         this.envRate = rate;
         this.envCounterStep = ENV_RATE_DIVIDER[rate >> 2] * this.chip.clockRatio;
+    }
+
+    /** An SSG-EG shape works until the release; from there on the level is a plain one. */
+    _isShaped() {
+        return this.ssgMode !== 0 && this.egStage < ENV_PHASE_RELEASE;
     }
 
     /**
@@ -428,7 +439,7 @@ class FMOperator {
     }
 
     _refreshEnvOutput() {
-        const level = this.ssgMode
+        const level = this._isShaped()
             ? this.totalLevelScaled + this.envLevel * this.ssgEnvVector + this.ssgEnvOffset
             : this.totalLevelScaled + this.envLevel;
         this.envOutput = _clampLow(level, 0x3ff) << (1 + 2);
@@ -438,6 +449,7 @@ class FMOperator {
         switch (phase) {
             case ENV_PHASE_ATTACK:
                 this.totalLevel = this.totalLevelLatched;
+                this.totalLevelScaled = this.totalLevel * 8;
                 if (this.ssgMode) {
                     this.ssgEnvState++;
                     if (this.ssgEnvState > 2) this.ssgEnvState = 1;
@@ -452,15 +464,14 @@ class FMOperator {
             case ENV_PHASE_DECAY:
                 if (this.sustainLevel) {
                     this.envLevel = 0;
-                    this.envLevelNextThreshold = this.ssgMode
-                        ? _clampLow(this.sustainLevel * 8, 0x200) : this.sustainLevel * 8;
+                    this.envLevelNextThreshold = this._decayEnd();
                     this._configureEnvRate(this._scaledRate(this.decayRate));
                     this.egStage = ENV_PHASE_DECAY;
                     break;
                 }
                 // falls through
             case ENV_PHASE_SUSTAIN:
-                this.envLevel = this.sustainLevel * 8;
+                this.envLevel = this._decayEnd();
                 this.envLevelNextThreshold = this.ssgMode ? 0x200 : 0x400;
                 this._configureEnvRate(this._scaledRate(this.sustainRate));
                 this.egStage = ENV_PHASE_SUSTAIN;
@@ -468,8 +479,6 @@ class FMOperator {
             case ENV_PHASE_RELEASE:
                 if (this.ssgMode) {
                     this.envLevel = this.envLevel * this.ssgEnvVector + this.ssgEnvOffset;
-                    this.ssgEnvVector = 1;
-                    this.ssgEnvOffset = 0;
                 }
                 if (this.egStage === ENV_PHASE_ATTACK || this.envLevel < ENV_QUIET_LEVEL) {
                     this.envLevelNextThreshold = 0x400;
@@ -481,9 +490,9 @@ class FMOperator {
             default:
                 this.envLevel = ENV_QUIET_LEVEL;
                 this.envLevelNextThreshold = ENV_QUIET_LEVEL;
+                this.egStage = ENV_PHASE_OFF;
                 this._refreshEnvOutput();
                 this._configureEnvRate(0);
-                this.egStage = ENV_PHASE_OFF;
                 break;
         }
     }
@@ -507,11 +516,13 @@ class FMOperator {
         } else {
             this.envLevel += 4 * ENV_DECAY_STEPS[step];
             if (this.envLevel >= this.envLevelNextThreshold) {
-                this._refreshEnvOutput();
                 if (this.egStage === ENV_PHASE_DECAY) this._enterPhase(ENV_PHASE_SUSTAIN);
                 else if (this.egStage === ENV_PHASE_SUSTAIN) this._enterPhase(ENV_PHASE_ATTACK);
                 else if (this.egStage === ENV_PHASE_RELEASE) this._enterPhase(ENV_PHASE_OFF);
             }
+            // At every step, so that the sound does not depend on where
+            // recalculate() falls.
+            this._refreshEnvOutput();
         }
         this.envPatternIdx++;
     }
@@ -598,15 +609,15 @@ class OpnVoice {
         }
     }
 
-    /** Bring the operators up to date; true if any of them sounds. */
+    /** Bring the operators up to date. */
     prepareForRender() {
+        for (let i = 0; i < 4; i++) this.op[i].recalculate();
+    }
+
+    /** True if any of the operators sounds. */
+    isActive() {
         const op = this.op;
-        let active = 0;
-        for (let i = 0; i < 4; i++) {
-            op[i].recalculate();
-            active |= op[i].isActive();
-        }
-        return active !== 0;
+        return op[0].isActive() || op[1].isActive() || op[2].isActive() || op[3].isActive();
     }
 
     /** One sample of the channel. */
@@ -685,6 +696,9 @@ function clampRange(v, hi, lo) {
 
 /** Master clocks per timer A count for prescaler setting 0-2 ($2D / $2E / $2F). */
 const TIMER_A_UNIT = [72, 36, 24];
+
+/** SSG clock divider for prescaler setting 0-2 ($2D / $2E / $2F). */
+const SSG_DIVIDER = [4, 2, 1];
 
 /** Register numbers that pick a prescaler when named on the bus. */
 const PRESCALER_BY_NAME = new Map([[0x2D, 0], [0x2E, 1], [0x2F, 2]]);
@@ -806,10 +820,8 @@ export class OPN {
         // Embedded SSG section. Receives YM2203 register writes 0x00-0x0F via
         // _storeRegister() and contributes one mixed sample per OPN sample
         // tick in _renderSamples().
-        this._ssg = new PSGCore();
-
-        // Gain for mixing the SSG output with the FM output.
-        this._ssgMixGain = 16384;
+        this._ssg = new PSGCore(true);
+        this._ssgCoupling = new OutputCoupling();
 
         // F-number registers
         this._fnum = [0, 0, 0];
@@ -928,6 +940,7 @@ export class OPN {
 
         if (this._prescale !== p) {
             this._prescale = p;
+            this._ssg.setGeneratorRate(2 / SSG_DIVIDER[p]);
             const fmclock = Math.floor(this._clock / dividers[p] / 12);
 
             this._rate = this._psgrate;
@@ -978,6 +991,7 @@ export class OPN {
         this._sampleLen = 0;
 
         this._ssg.reset();
+        this._ssgCoupling.reset();
     }
 
     // =========================================================================
@@ -1031,7 +1045,7 @@ export class OPN {
         }
     }
 
-    /** Prescaler $2D / $2E / $2F (index 0-2): the FM clock and the timer unit. */
+    /** Prescaler $2D / $2E / $2F (index 0-2): the FM and SSG clocks and the timer unit. */
     _selectPrescaler(index) {
         this._configurePrescaler(index);
         this._setTimerUnit(TIMER_A_UNIT[index]);
@@ -1095,8 +1109,9 @@ export class OPN {
 
     // =========================================================================
     // Read-only inspection (for a debug view). The level getters first make
-    // the samples step() has already counted, then read the state; they do
-    // not change the sound or the timing.
+    // the samples step() has already counted, then read the state. That
+    // splits the rendering at the call; the sound does not depend on where
+    // it is split.
     // =========================================================================
 
     /** Embedded SSG section (a PSGCore). Read-only use. */
@@ -1175,20 +1190,22 @@ export class OPN {
             ch[2].op[3].setFrequency(this._fnum[2]);
         }
 
-        const active0 = ch[0].prepareForRender();
-        const active1 = ch[1].prepareForRender();
-        const active2 = ch[2].prepareForRender();
+        for (let i = 0; i < 3; i++) ch[i].prepareForRender();
         const ssg = this._ssg;
-        const ssgGain = this._ssgMixGain;
+        const coupling = this._ssgCoupling;
 
         for (let n = 0; n < nsamples; n++) {
+            // A channel stops at the sample where its last operator goes OFF,
+            // not at the end of the call: its counters stay as they are then,
+            // and the next key-on goes on from them.
             let fm = 0;
-            if (active0) fm = ch[0].compute();
-            if (active1) fm += ch[1].compute();
-            if (active2) fm += ch[2].compute();
+            if (ch[0].isActive()) fm = ch[0].compute();
+            if (ch[1].isActive()) fm += ch[1].compute();
+            if (ch[2].isActive()) fm += ch[2].compute();
 
-            // SSG always renders; generateSample() returns one output sample.
-            buffer[n] += this._scaleFM(fm) + ((ssg.generateSample() * ssgGain) | 0);
+            // SSG always renders. The buffer holds 16-bit values.
+            const ssgOut = coupling.next(ssg.generateSample()) * 32768;
+            buffer[n] += this._scaleFM(fm) + Math.round(ssgOut);
         }
     }
 

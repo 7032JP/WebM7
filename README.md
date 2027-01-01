@@ -5,13 +5,13 @@ GitHub Pages で動くページは https://7032jp.github.io/WebM7/ になりま�
 
 WebM7 は、ブラウザで FM-7 系の動作を体験し、対応ソフトウェアの開発・検証に利用できるシミュレータです。
 
-**既定では、独立実装の互換 ROM セット [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12)（本体は MIT License。第三者素材由来の漢字字形は対象外。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)）を同梱・使用するため、ROM ファイルを用意しなくても初回アクセスだけで起動できます。** お手持ちの ROM ファイルを使う場合は、ROM Files パネルの各 ROM 行にある供給元の選択で、必要な ROM だけを 1 本単位で「自分の ROM」に差し替えられます。
+**既定では、独立実装の互換 ROM セット [7032 AltROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.15)（本体は MIT License。第三者素材由来の漢字字形は対象外。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)）を同梱・使用するため、ROM ファイルを用意しなくても初回アクセスだけで起動できます。** お手持ちの ROM ファイルを使う場合は、ROM Files パネルの各 ROM 行にある供給元の選択で、必要な ROM だけを 1 本単位で「自分の ROM」に差し替えられます。
 お手持ちの ROM は、ご自身が適法に所有する実機から取得したものをお使いください。
 
 **ROMファイルの取り扱いについて / ROM File Handling**
 - 本シミュレータが同梱・配信するのは、独立実装の互換 ROM セットのみです。純正 ROM は同梱も配信もしません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。
 - 利用者がご用意された ROM ファイルは、ユーザーのブラウザ内（ローカル環境）でのみ処理します。ROMデータがサーバーに送信・保存されることはありません。
-- By default this simulator bundles and uses an independently implemented compatible ROM set ([7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12); the ROM set itself is under the MIT License, which does not cover third-party glyphs in the kanji ROM images). This project neither bundles nor distributes original ROM files. For the glyphs in the kanji ROM images, see [LICENSE-Shinonome.md](LICENSE-Shinonome.md).
+- By default this simulator bundles and uses an independently implemented compatible ROM set ([7032 AltROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.15); the ROM set itself is under the MIT License, which does not cover third-party glyphs in the kanji ROM images). This project neither bundles nor distributes original ROM files. For the glyphs in the kanji ROM images, see [LICENSE-Shinonome.md](LICENSE-Shinonome.md).
 - User-supplied ROM files are processed entirely within the user's browser (local environment). ROM data is never transmitted to or stored on any server.
 
 ※機種名・製品名は対応対象を示すために使用しています。本プロジェクトは各メーカーの承認を受けたものではありません。
@@ -89,11 +89,11 @@ WebM7 は、ブラウザで FM-7 系の動作を体験し、対応ソフトウ�
 
 WebM7 は**同梱の互換 ROM セットを常に土台**として動作し、そのうえで **ROM 1 本（スロット）ごとに供給元を選べます**。ROM Files パネルの各 ROM 行にある選択で「同梱互換」か「自分の ROM」を指定してください。たとえば `FBASIC30.ROM` だけ、あるいは `KANJI.ROM` だけをお手持ちのものにする、といった使い分けができます。指定はブラウザに保存され、次回以降も維持されます。現在どの組み合わせで動作しているかは、同じ ROM Files パネル上部の **ROM Set** 表示で確認できます。
 
-- **同梱互換（既定）** — 独立実装の互換 ROM セット（本体は MIT License。第三者素材由来の漢字字形は対象外）を使用します。ROM ファイルの用意は不要で、初回アクセスだけで起動できます。漢字 ROM（KANJI.ROM・第1水準）も互換セットに同梱されており、漢字表示に対応しています。第2水準漢字 ROM（KANJI2.ROM）も同梱され、FM77AV40・FM77AV40EX/SX で使われます。辞書 ROM（DICROM.ROM）も同梱され、FM77AV40EX/SX で使われます。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。ソフトウェアの動作条件は、互換 ROM の互換性情報（[COMPATIBILITY.md](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/COMPATIBILITY.md)）を参照してください。
-  - 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）と保護されたプログラムの扱いは、互換性の保証対象外です。機械語ファイルは、同梱互換 ROM の `SAVEM` で保存して `LOADM` で読み込めます（`SAVEM` はカセットテープのみ。ディスクは `LOADM` の読み込みだけです）
+- **同梱互換（既定）** — 独立実装の互換 ROM セット（本体は MIT License。第三者素材由来の漢字字形は対象外）を使用します。ROM ファイルの用意は不要で、初回アクセスだけで起動できます。漢字 ROM（KANJI.ROM・第1水準）も互換セットに同梱されており、漢字表示に対応しています。第2水準漢字 ROM（KANJI2.ROM）も同梱され、FM77AV40・FM77AV40EX/SX で使われます。辞書 ROM（DICROM.ROM）も同梱され、FM77AV40EX/SX で使われます。同梱の辞書 ROM は、かな漢字変換（日本語入力）には対応していません。漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md) を参照してください。ソフトウェアの動作条件は、互換 ROM の互換性情報（[COMPATIBILITY.md](https://github.com/7032JP/7032AltROMs/blob/v1.0.15/docs/COMPATIBILITY.md)）を参照してください。
+  - 同梱互換 ROM の BASIC は、プログラムをアスキー形式（`SAVE ,A` と同じ形式）だけで読み書きします。中間コード（バイナリ）形式で保存されたファイルは読み込めません（[COMPATIBILITY.md §3](https://github.com/7032JP/7032AltROMs/blob/v1.0.15/docs/COMPATIBILITY.md)）。お手持ちのプログラムファイルをそのまま使う場合は、`FBASIC30.ROM` の行を「自分の ROM」に切り替えてください。保護保存（`SAVE` の `,P` 指定）と保護されたプログラムの扱いは、互換性の保証対象外です。機械語ファイルは、同梱互換 ROM の `SAVEM` で保存して `LOADM` で読み込めます（`SAVEM` はカセットテープのみ。ディスクは `LOADM` の読み込みだけです）
 - **自分の ROM** — お手持ちの ROM ファイルを読み込んで使用します（下記）。ROM ファイルを読み込むと、**その行だけ**自動的に「自分の ROM」へ切り替わります。まだファイルを読み込んでいない行では、選択肢が「自分の ROM（未登録）」と表示されます
 
-供給元を選べる ROM は次の 12 本です。`FBASIC30.ROM` / `BOOT_DOS.ROM` / `BOOT_BAS.ROM` / `SUBSYS_C.ROM` / `KANJI.ROM` / `INITIATE.ROM` / `SUBSYS_A.ROM` / `SUBSYS_B.ROM` / `SUBSYSCG.ROM` / `EXTSUB.ROM` / `DICROM.ROM` / `KANJI2.ROM`（FM77AV 以降でのみ使う ROM の行は、その機種を選んでいるときに表示されます）。
+供給元を選べる ROM は次の 12 本です。`FBASIC30.ROM` / `BOOT_DOS.ROM` / `BOOT_BAS.ROM` / `SUBSYS_C.ROM` / `KANJI.ROM` / `INITIATE.ROM` / `SUBSYS_A.ROM` / `SUBSYS_B.ROM` / `SUBSYSCG.ROM` / `KANJI2.ROM` / `EXTSUB.ROM` / `DICROM.ROM`（FM77AV 以降でのみ使う ROM の行は、その機種を選んでいるときに表示されます）。
 
 供給元の切り替えは、シミュレータの停止中に行えます。
 
@@ -104,6 +104,7 @@ WebM7 は**同梱の互換 ROM セットを常に土台**として動作し、�
 | `OK` | 「自分の ROM」を指定していて、ファイルも読み込み済み |
 | `互換` | 「同梱互換」を指定（同梱の互換 ROM で動作） |
 | `補完` | 「自分の ROM」を指定しているがファイルが未登録で、同梱互換 ROM で補って動作 |
+| `なし` | FM-7 で Options の **Kanji ROM Card** を外している（`KANJI.ROM` の行のみ。漢字 ROM の無い状態で動作） |
 
 **ROM Set** 表示は、同梱互換と自分の ROM の組み合わせと、補完中の件数を示します。混ざっているときと補完中は、この表示にマウスを重ねると該当する ROM を一覧で確認できます。
 
@@ -174,10 +175,10 @@ FM77AV 系では、以下の ROM が加わります。起動に必須なのは `
 
 1. ヘッダーの**機種タブ**で機種を選択（FM77AV40EX タブは FM77AV40EX / FM77AV40SX を兼ねます）。機種ごとの機能差はタブの右に並ぶ能力バッジで確認できます
 2. 機種別**ハードウェアパネル**で**起動モード**を選択（操作部の位置は機種・スキンによって変わります。下記「画面の構成」を参照）
-   - **BASIC** — BASIC モードで起動します。ディスクイメージがセットされていればディスクから、なければ BASIC が起動します（同梱互換 ROM では [7T-BASIC](https://github.com/7032JP/7032AltROMs/blob/v1.0.12/docs/BASIC_REFERENCE.md)、お手持ちの BASIC ROM を指定した行ではその BASIC）。テープからのプログラム読み込み（`RUN ""`、`LOAD`、`LOADM`）やBASICプログラミングが可能です
+   - **BASIC** — BASIC モードで起動します。ディスクイメージがセットされていればディスクから、なければ BASIC が起動します（同梱互換 ROM では [7T-BASIC](https://github.com/7032JP/7032AltROMs/blob/v1.0.15/docs/BASIC_REFERENCE.md)、お手持ちの BASIC ROM を指定した行ではその BASIC）。テープからのプログラム読み込み（`RUN ""`、`LOAD`、`LOADM`）やBASICプログラミングが可能です
    - **DOS** — DOS モードで起動します。起動可能なディスクイメージをセットしておいてください
 3. ハードウェアパネルの**電源スイッチ**を押して起動
-   - 起動に必要な ROM がまだ読み込まれていないときは、電源スイッチは淡色表示になり、押しても「ROMを設定してください」の案内が出ます
+   - 同梱の互換 ROM を取得できなかったとき（通信できず、ブラウザにも控えが無いときなど）は、起動に必要な ROM が揃わないため、電源スイッチは淡色表示になり、Options パネルに「先に ROM を読み込んでください」と表示されます。押すと「ROMを設定してください」の案内と、足りない ROM の名前が出ます
    - もう一度押すと停止します。**リセット**もハードウェアパネルにあります
    - 画面下のステータスバーの **Pause** で一時停止・再開、**📷** ボタンで画面を PNG ファイルとして保存、表示倍率トグル右端の **FULL**（または F11 キー）でフルスクリーン表示に切り替えできます
 
@@ -185,7 +186,8 @@ FM77AV 系では、以下の ROM が加わります。起動に必須なのは `
 
 そのほかの設定は次のパネルにあります。
 
-- **FM Sound Card**（FM-7 / FM-77 のみ表示） — Options パネル。チェックを入れるとFM音源カード（OPN）を有効にします（反映は次の電源投入・リセット時）
+- **FM Sound Card**（FM-7 / FM-77 のみ表示） — Options パネル。チェックを入れるとFM音源カード（OPN）を有効にします（停止中に切り替えます。反映は次の電源投入時）
+- **Kanji ROM Card**（FM-7 のみ表示） — Options パネル。既定は有効で、チェックを外すと漢字 ROM カードの無い状態で動かします（停止中に切り替えます）
 - **Mouse** / **Joystick 1** / **Joystick 2** / **Arrow Keys as Ten Key** — Options パネル（下記「ジョイスティック」も参照）。**Arrow Keys as Ten Key** をチェックすると、テンキーのないキーボードでもカーソルキー（↑↓←→）がテンキーの 8/2/4/6 として動作します
 - **Drive Sound** — Disk Images パネル。チェックを入れるとフロッピーディスクの動作音が鳴ります。デフォルトはOFFです。ボリュームスライダーで音量調整できます
 
@@ -233,7 +235,7 @@ FM-7 では **FM-7 / FM-NEW7**、FM77AV40EX では **FM77AV40EX / FM77AV40SX** �
 
 ## ジョイスティック
 
-PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティックとして使用できます。FM-7 / FM-77 では、Options パネルの **FM Sound Card** を有効にしてから電源投入 / リセットしてください。
+PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティックとして使用できます。FM-7 / FM-77 では、電源を切った状態で Options パネルの **FM Sound Card** を有効にしてから、電源を入れてください。
 
 - **ポート選択** — Options パネルの **Joystick 1**（ポート 1）/ **Joystick 2**（ポート 2）で、接続中のゲームパッドをそれぞれ割り当て
 - **ボタン割り当て** — 左スティック / D-pad = 方向、A/X = トリガー1、B/Y = トリガー2
@@ -248,9 +250,93 @@ PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティッ
 - Microsoft Edge（Windows）
 - Safari（macOS/iPad）
 
-## 不具合の報告
+## 不具合の報告や修正のご依頼はこちらへ（メールでは受け付けていません）
 
-不具合は本リポジトリの [Issue](https://github.com/7032JP/WebM7/issues) へお願いします。同梱互換 ROM の内容（BASIC の動作・起動 ROM・サブシステム）に関することは、配布元の [Issue](https://github.com/7032JP/7032AltROMs/issues) が窓口です。
+WebM7 に関心をお寄せいただき、ありがとうございます。受付の方法は、次のとおりです。
+
+- **動かない、おかしい、こうしてほしい** → [Issue](https://github.com/7032JP/WebM7/issues)（GitHub の掲示板）に書いてください。
+- **ソースを直したので、取り込んでほしい** → 先に Issue を書き、そのあと Pull Request（変更案の提出）で送ってください。
+- **メールでのご報告やご依頼** → 受け付けていません。上のどちらかでお願いします。
+
+はじめての方は、次の順でお書きいただけます。GitHub の画面は英語です。
+
+1. **GitHub のアカウントを用意します。** [登録のページ](https://github.com/signup)を開き、案内に沿って登録してください。無料です。途中でメールアドレスの確認があります。お持ちの方は、サインインだけで済みます。
+2. **[Issue のページ](https://github.com/7032JP/WebM7/issues)を開き、「New issue」を押します。**
+3. **題名と内容を書いて、「Create」を押します。** 「Title」に用件をひとことで、その下の欄に詳しい内容を書いてください。何を書くとよいかは、すぐ下の「報告やご要望を書く（Issue）」にあります。
+
+建設的な Issue と Pull Request を歓迎します。気持ちよくやり取りを続けられるよう、書き方や決まりを下にまとめました。
+
+### 報告やご要望を書く（Issue）
+
+次の中から近いものを選び、その項目に沿って書いてください。どれにも当てはまらないご要望やご提案は、対象の機能や箇所、理由、どのようになればよいかをお書きください。動作や表示に関わる場合は、お使いの OS とブラウザ、選択している機種と起動モード、ROM Files パネルの「ROM Set」に表示されている内容も書いてください。
+
+**A. 動作の不具合**
+
+- 再現の手順（番号を付けて、はじめから順に）
+- 期待した動きと実際の動き（エラーメッセージが出たときは、その内容を省略せずに）
+- 毎回起きるのか、時々起きるのか
+
+**B. 「○○○が動かない」（特定のソフトが動かないとき）**
+
+作者の手元にないソフトは、こちらで動かして確かめることができません。そこで、お持ちの方に分かる範囲で調べていただき、その結果を Issue で共有していただく形にしています。調べても分からなかった項目は「不明」で構いません。具体的な情報があるほど、対応を検討しやすくなります。
+
+- ソフト名と、媒体の種類（テープ、ディスクなど）
+- どこまで動いて、どのような症状が出るか（止まる、画面が乱れる、音が出ないなど）
+- 調べて分かったこと
+  - ハードウェアのどの機能を使うところで起きるか（割り込み、画面、音源、ディスク、テープなど）。関係する I/O（入出力）のアドレスが分かれば、それも。
+  - その動作は、富士通の解説書（システム仕様、BIOS 解説書など）に書かれているか。書かれていれば、その記載箇所と WebM7 の動きとの違い。
+  - そのソフトは、そこで何をしようとしているか。
+- どうやって調べたか。調査には、WebM7 に備わっているデバッガ（CPU パネルと Memory パネル）もお使いいただけます。
+
+調べて分かったアドレスや範囲は、数値で書いていただいて構いません。動作の説明は、ご自身の言葉でお書きください。権利の問題を避けるため、逆アセンブルのリスト、ROM やメモリの内容をそのまま取り出したもの（ダンプ）、資料の文章の転載は受け付けていません。Issue には載せないでください。
+
+**C. 画面や操作の分かりにくさ**
+
+- 対象の場所（パネルやボタンの名前）
+- どこがどう分かりにくいか、どう直すとよいか
+- スクリーンショット
+
+次のものは、同梱の互換 ROM の配布元である 7032 AltROMs が窓口です。
+
+- 読み込んだ純正 ROM では動き、同梱の互換 ROM では動かないソフト
+- 同梱の互換 ROM そのものの動作（BASIC、起動 ROM、サブシステム）
+- 同梱の互換 ROM のフォントの見づらさ、字形の誤り
+
+[7032 AltROMs の受付方針](https://github.com/7032JP/7032AltROMs#%E4%B8%8D%E5%85%B7%E5%90%88%E3%81%AE%E5%A0%B1%E5%91%8A%E3%82%84%E4%BF%AE%E6%AD%A3%E3%81%AE%E3%81%94%E4%BE%9D%E9%A0%BC%E3%81%AF%E3%81%93%E3%81%A1%E3%82%89%E3%81%B8%E3%83%A1%E3%83%BC%E3%83%AB%E3%81%A7%E3%81%AF%E5%8F%97%E3%81%91%E4%BB%98%E3%81%91%E3%81%A6%E3%81%84%E3%81%BE%E3%81%9B%E3%82%93)をご覧のうえ、そちらの [Issue](https://github.com/7032JP/7032AltROMs/issues) へお寄せください。どちらに原因があるか分からないときは、分かる範囲の情報を添えて、まず WebM7 の Issue へお寄せください。
+
+### やり取りのお願い
+
+どなたにも気持ちよく参加していただけるよう、次の点にご協力をお願いします。
+
+- **1 つの Issue には、用件を 1 つ**だけ書いてください。立てる前に、同じ内容の Issue がないかもご確認ください。
+- はじめて読む人にも伝わるように書いてください。原因を調べやすくするため、実際に確かめたことを具体的にお書きください。推測があるときは、確かめた事実と分けて書いていただけると助かります。
+- お互いを尊重した、丁寧なやり取りをお願いします。ご意見やご指摘は、人ではなく、内容に向けてください。
+- 個人で開発しているため、お返事や対応の時期はお約束できません。催促はご遠慮いただけますと助かります。
+- 方針や開発の都合により、ご要望への対応を見送る場合もあります。あらかじめご了承ください。
+- AI の助けを借りて書いた文章やコードは、ご自身で内容を確かめてからお送りください。
+- 純正 ROM のデータ、市販ソフトのディスクやテープのイメージファイル（D77、T77 など）、第三者が権利を持つ資料の写しや転載は、Issue にも Pull Request にも載せないでください。Pull Request に含める第三者のコードや素材は、下の「直したソースを送る（Pull Request）」の条件に沿っていれば構いません。
+- Issue と Pull Request は公開の場です。住所や電話番号などの個人情報は書かないでください。
+
+状況をつかみきれないときは、こちらからお尋ねすることがあります。対応が難しい内容のとき、お尋ねにお返事をいただけないとき、この受付方針に沿っていないときは、Issue や Pull Request をそのまま Close（終了）する場合があります。
+
+### 直したソースを送る（Pull Request）
+
+- 変更の背景を記録に残すため、Pull Request の前に、対応する Issue があるかをご確認ください。なければ、先に Issue を立ててください。**Issue のない Pull Request は受け付けません。** 説明欄には、対応する Issue の番号を書いてください。
+- 不具合の再現に必要な短いプログラムは、Issue に書いていただいて構いません。本プロジェクトのコードやデータの修正案は、Issue への添付ではなく、Pull Request でお送りください。
+- 1 つの Pull Request は、目的を 1 つに絞ってください。説明欄には、何をなぜ変えたかを書いてください。動作に関わる変更のときは、確認に使った環境とその結果もお書きください。
+- 変更をまとめ、必要な動作確認を済ませてからお送りください。作業の途中のものは、先に Issue でご相談ください。
+- お送りいただけるのは、本プロジェクトへの組み込み、改変、再配布に必要な権利や許諾をお持ちで、変更先のファイルのライセンスと両立するものに限ります。ご自身で作成された変更は、変更先のファイルと同じライセンス（多くは MIT License）で公開することに同意いただいたものとして扱います。第三者が権利を持つ部分には、元のライセンスがそのまま適用されますので、その出所とライセンスを書いてください。新しいファイルを足すときは、適用するライセンスも書いてください。
+- Pull Request は、複数の AI が機械的にレビューします。その結果を踏まえ、Merge（取り込み）するか、Reject（見送り）とするかは作者が判断します。
+- Merge した後、変更元のブランチが本リポジトリにある場合は、そのブランチを削除します（Delete Branch）。fork 側のブランチは、必要に応じてご自身で整理してください。
+
+### 受け付けていないもの
+
+- 不具合のご報告やご要望は Issue で、変更案は Pull Request で承ります。**これ以外の方法での修正のご依頼は、受け付けておりません。**
+- ご報告やご要望は、情報を皆さまと共有できるよう、公開の場で承っています。そのため、**メールでの個別のお問い合わせは受け付けておりません。**
+
+### fork して改修される場合
+
+ご自身で fork（GitHub 上で複製）して、各部分のライセンスに沿って自由に改修、再配布していただけます。[MIT License](LICENSE) の部分は、複製や再配布の際に、著作権表示とライセンスの全文を残してください。FM 音源の移植部（`core/opn.js`）や、同梱の互換 ROM に入っている漢字の字形など、MIT License とは別の条件が適用される部分があります。どの部分にどの条件が適用されるかは、[LICENSE-MIT.md](LICENSE-MIT.md) の「ライセンスの案内」の表でご確認ください。
 
 ## ライセンス
 
@@ -264,4 +350,4 @@ PCのゲームパッドを接続すると、FM-7/FM77AV のジョイスティッ
 - 同梱の互換 ROM セット（`assets/altroms/`）の条件は、同梱の `assets/altroms/LICENSE` に従います。詳細は [LICENSE-AltROMs.md](LICENSE-AltROMs.md)。
 - 互換 ROM セットの漢字系 ROM に含まれる第三者素材由来の字形は MIT License の対象外です。詳細は [LICENSE-Shinonome.md](LICENSE-Shinonome.md)。
 
-同梱の互換 ROM セット（本体は MIT License）は本プロジェクトとは別の配布物 [7032 Alternative ROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.12) で、ソースと文書はそちらにあります。配布物には ROM 本体と併せて LICENSE / LICENSE-MIT.md / LICENSE-FONT.md / docs/LEGAL.md / SHA256SUMS / README.md（`assets/altroms/`）を同梱しています。ファイルの検証手順は [LICENSE-AltROMs.md](LICENSE-AltROMs.md) を参照してください。
+同梱の互換 ROM セット（本体は MIT License）は本プロジェクトとは別の配布物 [7032 AltROMs](https://github.com/7032JP/7032AltROMs/tree/v1.0.15) で、ソースと文書はそちらにあります。配布物には ROM 本体と併せて LICENSE / LICENSE-MIT.md / LICENSE-FONT.md / docs/LEGAL.md / SHA256SUMS / README.md（`assets/altroms/`）を同梱しています。ファイルの検証手順は [LICENSE-AltROMs.md](LICENSE-AltROMs.md) を参照してください。

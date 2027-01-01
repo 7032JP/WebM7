@@ -222,8 +222,8 @@ canvas#screen {
 }
 /* T:### S:### STATE  (track/sector up to 3 digits, state up to 4 chars) */
 #fdcTrackInfo { min-width: 6.75rem; }
-/* key code "$XX" (default "--") */
-#tbKeyLabel   { min-width: 1.75rem; }
+/* key code "$XX", or "$XXX" for the PF keys (default "--") */
+#tbKeyLabel   { min-width: 2rem; }
 /* keyboard mode "ASCII" / "SCAN" */
 #tbKbdMode    { min-width: 2.375rem; }
 /* "60 fps" (default "--") */
@@ -416,7 +416,7 @@ input[type="file"]::file-selector-button:hover {
      2 段目: 供給元セレクト | ファイル選択 */
 .rom-list {
     --rom-col-src: 108px;     /* 供給元セレクト列 (「自分の ROM」が切れない幅) */
-    --rom-col-status: 44px;   /* 状態タグ列 ("--" / "OK" / "互換" / "補完" / "Error") */
+    --rom-col-status: 44px;   /* 状態タグ列 ("--" / "OK" / "互換" / "補完" / "なし" / "Error") */
     --rom-col-gap: 4px;
     display: flex;
     flex-direction: column;
@@ -933,7 +933,7 @@ button:disabled {
 }
 .sp-row > button { flex: 0 0 auto; }
 
-/* Right-aligned maintenance buttons (Clear cache / Clear saved) */
+/* Right-aligned maintenance buttons (Clear ROMs / Clear Disk Cache / Clear Saved) */
 .sp-row.sp-row-end { justify-content: flex-end; }
 
 /* ===== Debug section ===== */
@@ -1431,6 +1431,7 @@ button:disabled {
 .modal-content h1 { color: #4ea8de; font-size: 1.4em; margin-bottom: 8px; }
 .modal-content h2 { color: #4ea8de; font-size: 1.1em; margin-top: 24px; border-bottom: 1px solid #2a2a4a; padding-bottom: 4px; }
 .modal-content h3 { color: #6cb8e6; font-size: 0.95em; margin-top: 16px; }
+.modal-content h4 { color: #6cb8e6; font-size: 0.9em; margin: 12px 0 6px; }
 .modal-content p { margin: 8px 0; }
 .modal-content a { color: #4ea8de; }
 .modal-content a:hover { color: #ffffff; }
@@ -1810,11 +1811,9 @@ button:disabled {
     /* Slightly larger guidance text for legibility on small screens. */
     .rec-label { font-size: 0.78rem; }
 
-    /* Library list: roomier rows and bigger per-item action buttons so the
-       tiny ▶0 / Exp / Del controls become tappable (40px target). The list
-       text itself keeps the .fs-11 size. */
-    #libList { max-height: 40vh; }
-    #libList .lib-row { gap: 6px; padding: 6px 2px; flex-wrap: wrap; }
+    /* Library list: rows wrap and the per-item action buttons are enlarged
+       (40px target). The list text itself keeps the .fs-11 size. */
+    #libList .lib-row { flex-wrap: wrap; }
     #libList .lib-row button {
         min-height: 40px;
         min-width: 40px;
@@ -2223,7 +2222,7 @@ body:not(.hw-right) .hw-panel { width: 100%; }
     min-width: 0;
     --hw-bottom-h: 216px;
     --hw-bottom-lip-h: 64px;
-    /* ディスク名 (.hw-disk-name) の幅。これより長い名前は省略記号で切る */
+    /* ディスク名 (.hw-disk-name) の基準の幅。ベイの空きに合わせて伸縮し、収まらない名前は省略記号で切る */
     --hw-disk-name-w: 8.5em;
 }
 #hwTower, #hwTowerBand { display: none; }
@@ -2332,7 +2331,7 @@ body.hw-right #hwBar { display: none; }
     text-align: center;
     white-space: nowrap;
 }
-/* 左端の RESET: 表記は下（ボタンの下辺を他の部品と揃え、表記はその下にはみ出す） */
+/* 左端の RESET: 表記は下。項目を少し下げ、ボタンを他の部品の下辺に近づける（ボタンの下辺は他の部品より少し上） */
 .hw-rear-reset { margin-bottom: -16px; }
 /* AC インレット: 黒い角型（上の角を落とす）に 3 つの穴 */
 .hw-ac-inlet {
@@ -3409,14 +3408,14 @@ body.ui-skin-avsx .hw-reset-btn {
 body.ui-skin-av2040 .hw-reset-btn:active,
 body.ui-skin-avex .hw-reset-btn:active,
 body.ui-skin-avsx .hw-reset-btn:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7); }
-/* av2040 / EX / SX の下段: 受光口をモードの左へ、リセットは下段に無し */
+/* 下段: av2040 は受光口をモードの左へ。av2040 / EX / SX はリセットを下段に出さない */
 body.ui-skin-av2040 .hw-lip-ir { order: 3; }
 body.ui-skin-av2040 .hw-lip-mode { order: 4; }
 body.ui-skin-av2040 .hw-lip-reset-sq,
 body.ui-skin-avex .hw-lip-reset-sq,
 body.ui-skin-avsx .hw-lip-reset-sq { display: none; }
 
-/* EX / SX: 左列は電源ボタン＋「電源」のみ（端子類は無い）。EX の電源ボタンは
+/* EX / SX: 左列の電源の行は電源ボタン＋「電源」（端子類は無い）。EX の電源ボタンは
    av2040 と同じ既定の角型（44 × 26px）。SX は緑の丸みボタンで「電源」を左に置く */
 body.ui-skin-avex .hw-left-power,
 body.ui-skin-avsx .hw-left-power { gap: 8px; }
@@ -3481,7 +3480,7 @@ body.ui-skin-avsx .hw-mode-head {
     align-items: center;
     gap: 2px;
 }
-/* 凡例: 各列 36px。
+/* 凡例: 各列 36px（SX の 200 / 400 ラインの列だけ 44px）。
    列の間の目印 ■ は上段・下段の 2 個 */
 .hw-mode-lines { display: flex; align-items: stretch; gap: 3px; }
 .hw-mode-line {
@@ -3593,7 +3592,7 @@ body.ui-skin-avsx .hw-kbd-jack { border-color: #7c7b76; }
     .scale-fs { margin-left: 0; border-left: none; border-radius: 6px; padding: 3px 10px; font-size: 11px; }
     .rotate-btn { padding: 3px 10px; font-size: 11px; border-radius: 6px; }
     .stage { gap: 6px; }
-    /* FM-7 / FM-NEW7: グリッドをやめて縦積み（画面 → 上面帯 → 外付けユニット） */
+    /* FM-7 / FM-NEW7: グリッドを使わず縦積み（画面 → 上面帯 → 外付けユニット） */
     body.hw-right .stage { display: flex; flex-direction: column; align-items: stretch; }
     body.hw-right .hw-panel { display: flex; flex-direction: column; gap: 6px; width: 100%; }
     /* 画面下のパネルは固定の高さをやめ、内容に合わせて縮める */
@@ -3674,7 +3673,7 @@ body.rom-not-ready .hw-power-btn {
 
 /* --- キーボードパレット: 無変換 / 変換 キー ---
    FM77AV 以降のみ表示。FM-7 系では隠して SPACE を 8 セル幅に戻し、
-   カナ キーの位置（10 列目）を機種によらず揃える。 */
+   カナ キーの位置（左から 11 列目）を機種によらず揃える。 */
 .fm7-key.av-key {
     font-size: 7px;
     letter-spacing: -0.5px;
@@ -3835,7 +3834,7 @@ body {
 }
 .modal-content h1, .modal-content h2 { color: var(--md-head); }
 .modal-content h2 { border-bottom-color: var(--md-cell-border); }
-.modal-content h3 { color: var(--md-head2); }
+.modal-content h3, .modal-content h4 { color: var(--md-head2); }
 .modal-content a { color: var(--md-link); }
 .modal-content a:hover { color: var(--md-link-hover); }
 .modal-content code { background: var(--md-code-bg); }
@@ -3848,7 +3847,7 @@ body {
 .modal-content .md-note { color: var(--md-note); }
 .modal-content .md-fine { color: var(--md-fine); }
 .modal-content .md-warn { color: var(--md-warn); }
-/* ダーク固定のデバッグパネルがライトな背景に溶けないよう枠と影を僅かに強める */
+/* ダーク固定のデバッグ系フローティングパネル (.input-panel) の枠と影を、ページの配色に合わせた茶系にする */
 .input-panel {
     border-color: #6d6552;
     box-shadow: 0 4px 20px rgba(58, 53, 44, 0.45);

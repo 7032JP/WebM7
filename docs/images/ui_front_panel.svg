@@ -33,7 +33,7 @@
   <line x1="105" y1="175" x2="105" y2="187" stroke="#1f2328" stroke-width="1.5"/>
   <rect x="140" y="173" width="50" height="24" rx="4" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
   <rect x="205" y="173" width="90" height="24" rx="4" fill="#ffffff" stroke="#1f2328" stroke-width="1.5"/>
-  <text x="250" y="190" font-family="sans-serif" font-size="14" fill="#1f2328" text-anchor="middle">BOOT</text>
+  <text x="250" y="190" font-family="sans-serif" font-size="14" fill="#1f2328" text-anchor="middle">モード</text>
   <rect x="315" y="138" width="190" height="94" rx="4" fill="#1f2328" stroke="#57606a" stroke-width="1.5"/>
   <line x1="331" y1="190" x2="489" y2="190" stroke="#f6f8fa" stroke-width="1.5"/>
   <rect x="455" y="198" width="36" height="14" rx="3" fill="#f6f8fa" stroke="#57606a" stroke-width="1.5"/>

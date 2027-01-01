@@ -3,11 +3,12 @@
 // =============================================================================
 // AY-3-8910 PSG / YM2203 SSG Simulator for FM-7 Web Simulator
 //
-// Two classes are exported:
+// Three classes are exported:
 //
 //   PSGCore — pure synthesis (registers + tone/noise/envelope + mixer).
 //             No audio output. Reusable from OPN as the SSG section.
-//   PSG     — PSGCore + sample output stage (the host attaches the audio
+//   OutputCoupling — removes the DC of a synthesis output.
+//   PSG     — PSGCore + OutputCoupling + sample output stage (the host attaches the audio
 //             device; see audio_output.js in the browser UI), used standalone for the
 //             FM-7 built-in PSG at $FD0D/$FD0E.
 //
@@ -21,20 +22,49 @@ const PSG_CLOCK     = 1228800;       // 1.2288 MHz
 const CLOCK_DIV     = 8;             // Internal divider for tone/noise
 const SAMPLE_RATE   = 44100;
 
-// AY-3-8910 volume table (logarithmic approximation)
-const VOL = new Float32Array([
-    0.0000, 0.0099, 0.0144, 0.0203,
-    0.0287, 0.0405, 0.0573, 0.0809,
-    0.1143, 0.1614, 0.2281, 0.3224,
-    0.4556, 0.6438, 0.9098, 1.0000,
-]);
+// D/A output for the amplitude 0-15. One step is 3 dB; 15 is 1.
+const VOL = Float64Array.from({ length: 16 }, (_, n) => (n === 0 ? 0 : 2 ** ((n - 15) / 2)));
+
+// D/A output of the SSG in the OPN. The envelope has 32 steps of 1.5 dB; step 0
+// is silent. A fixed volume has the 16 values of VOL.
+const ENVELOPE_LEVEL_FINE = Float64Array.from({ length: 32 }, (_, n) => (n === 0 ? 0 : 2 ** ((n - 31) / 4)));
+
+// Swing of one channel at the highest level (16-bit value / full scale).
+const CHANNEL_SWING = 8676 / 32768;
+
+// Corner of the output coupling (Hz).
+const COUPLING_HZ = 3;
+
+/** Output coupling: a first-order high-pass that removes the DC. */
+export class OutputCoupling {
+    constructor() {
+        this._keep = Math.exp(-2 * Math.PI * COUPLING_HZ / SAMPLE_RATE);
+        this.reset();
+    }
+
+    reset() {
+        this._in = 0;
+        this._out = 0;
+    }
+
+    /** Take one sample, return it with the DC removed. */
+    next(x) {
+        const y = this._keep * (this._out + x - this._in);
+        this._in = x;
+        this._out = Math.abs(y) < 1e-9 ? 0 : y;
+        return this._out;
+    }
+}
 
 // =============================================================================
 // PSGCore — synthesis only, no audio output
 // =============================================================================
 
 export class PSGCore {
-    constructor() {
+    /** @param {boolean} [fine] true: 32 envelope steps (SSG of the OPN), false: 16 (PSG) */
+    constructor(fine = false) {
+        this._envTop = fine ? 31 : 15;   // Highest envelope step
+
         // --- Registers (R0-R15) ---
         this.regs = new Uint8Array(16);
 
@@ -53,13 +83,13 @@ export class PSGCore {
 
         // --- Envelope generator ---
         this._envElapsed    = 0;
-        this._envStep     = 0;           // Current level 0-15
+        this._envStep     = 0;           // Current step 0-_envTop
         this._envDir      = -1;          // +1 = attack, -1 = decay
         this._envHolding  = false;
 
         // --- Clock ratios (synthesis-clock == 1.2288 MHz) ---
         this._ticksPerSample    = (PSG_CLOCK / CLOCK_DIV) / SAMPLE_RATE;
-        this._cpuToPsgRatio     = 0;   // set by setTickRate()
+        this._tickToPsgRatio    = 0;   // set by setTickRate()
     }
 
     // =====================================================================
@@ -68,7 +98,15 @@ export class PSGCore {
 
     /** Rate of the time units passed to step() (master clock periods). */
     setTickRate(hz) {
-        this._cpuToPsgRatio = PSG_CLOCK / hz;
+        this._tickToPsgRatio = PSG_CLOCK / hz;
+    }
+
+    /**
+     * Speed of the tone, noise and envelope generators. 1 is a tone of
+     * 1.2288 MHz / (16 x period).
+     */
+    setGeneratorRate(speed) {
+        this._ticksPerSample = speed * (PSG_CLOCK / CLOCK_DIV) / SAMPLE_RATE;
     }
 
     reset() {
@@ -150,7 +188,7 @@ export class PSGCore {
     /** A write to R13 starts the envelope shape over (ATTACK bit = bit 2). */
     _restartEnvelope(shape) {
         const rising = (shape & 0x04) !== 0;
-        this._envStep = rising ? 0 : 15;
+        this._envStep = rising ? 0 : this._envTop;
         this._envDir = rising ? 1 : -1;
         this._envHolding = false;
         this._envElapsed = 0;
@@ -187,13 +225,13 @@ export class PSGCore {
         // --- Envelope counter ---
         const ep = this._envPeriod();
         if (!this._envHolding && ep > 0) {
-            // Envelope ticks at half the tone counter rate
-            const envTicks = ticks * 0.5;
+            // One cycle lasts the same for 16 and for 32 steps.
+            const envTicks = ticks * (this._envTop + 1) / 32;
             this._envElapsed += envTicks;
             while (this._envElapsed >= ep && !this._envHolding) {
                 this._envElapsed -= ep;
                 this._envStep += this._envDir;
-                if (this._envStep < 0 || this._envStep > 15) {
+                if (this._envStep < 0 || this._envStep > this._envTop) {
                     this._envCycle();
                 }
             }
@@ -216,23 +254,32 @@ export class PSGCore {
             // Determine hold level
             if (alt) {
                 // Alternate: hold at the opposite end
-                this._envStep = att ? 0 : 15;
+                this._envStep = att ? 0 : this._envTop;
             } else {
                 // Hold at the end reached
-                this._envStep = att ? 15 : 0;
+                this._envStep = att ? this._envTop : 0;
             }
             this._envHolding = true;
         } else if (alt) {
             // Triangle: reverse direction
             this._envDir = -this._envDir;
             // Clamp to valid range
-            this._envStep = (this._envDir > 0) ? 0 : 15;
+            this._envStep = (this._envDir > 0) ? 0 : this._envTop;
         } else {
             // Sawtooth: restart
-            this._envStep = att ? 0 : 15;
+            this._envStep = att ? 0 : this._envTop;
         }
     }
 
+    /** D/A output of channel `ch`, 0 to 1, from the envelope step or the fixed volume. */
+    _channelOutput(ch) {
+        const vr = this.regs[8 + ch];
+        const byEnvelope = (vr & 0x10) !== 0;
+        if (!byEnvelope) return VOL[vr & 0x0F];
+        return (this._envTop === 15 ? VOL : ENVELOPE_LEVEL_FINE)[this._envStep];
+    }
+
+    /** Sum of the three channels. A channel with its gate shut adds 0. */
     _mix() {
         const mixer = this.regs[7];
         let out = 0;
@@ -242,22 +289,16 @@ export class PSGCore {
             const toneGate  = ((mixer >> ch)       & 1) ? 1 : this._toneOut[ch];
             const noiseGate = ((mixer >> (ch + 3))  & 1) ? 1 : this._noiseOut;
 
-            if (toneGate & noiseGate) {
-                const vr = this.regs[8 + ch];
-                const level = (vr & 0x10)
-                    ? Math.abs(this._envStep)           // Envelope mode
-                    : (vr & 0x0F);                      // Fixed volume
-                out += VOL[level];
-            }
+            if (toneGate & noiseGate) out += this._channelOutput(ch);
         }
 
-        // Scale the mixed output.
-        return out * 0.25;
+        return out * CHANNEL_SWING;
     }
 
     /**
-     * Generate and return one mixed audio sample (a float in the 0 to 0.75
-     * range). Call once per output-rate sample.
+     * Generate and return one mixed audio sample, a float from 0 to three
+     * times CHANNEL_SWING. It still has its DC; the caller passes it through
+     * an OutputCoupling. Call once per output-rate sample.
      */
     generateSample() {
         this._advance(this._ticksPerSample);
@@ -279,8 +320,9 @@ export class PSGCore {
 
     /**
      * Per-channel output level for A/B/C as 0-15.
-     * The fixed volume, or the envelope generator's current step. A channel
-     * whose tone and noise are both gated off is reported as 0 in this view.
+     * The fixed volume, or the envelope generator's current step (the upper
+     * 4 bits when it has 32 steps). A channel whose tone and noise are both
+     * gated off is reported as 0 in this view.
      * @param {number[]} [out] optional 3-element array to fill (avoids garbage)
      */
     getChannelLevels(out = [0, 0, 0]) {
@@ -288,7 +330,7 @@ export class PSGCore {
         for (let ch = 0; ch < 3; ch++) {
             const gatedOff = ((mixer >> ch) & 1) && ((mixer >> (ch + 3)) & 1);
             const vr = this.regs[8 + ch];
-            const level = (vr & 0x10) ? Math.abs(this._envStep) : (vr & 0x0F);
+            const level = (vr & 0x10) ? (this._envStep * 16 / (this._envTop + 1)) | 0 : (vr & 0x0F);
             out[ch] = gatedOff ? 0 : level;
         }
         return out;
@@ -312,26 +354,29 @@ export class PSG extends PSGCore {
         this._sampleBuf   = new Float32Array(2048);
         this._sampleLen   = 0;
 
+        this._coupling    = new OutputCoupling();
+
         // --- Clock accumulator ---
         this._accum       = 0;
     }
 
     reset() {
         super.reset();
+        this._coupling.reset();
         this._accum = 0;
         this._sampleLen = 0;
     }
 
     /**
-     * Advance the PSG by `cpuCycles` worth of audio and fill the sample
+     * Advance the PSG by `ticks` master clock periods (see setTickRate) and fill the sample
      * staging buffer.
      * Must be called regularly from the frame loop.
      */
-    step(cpuCycles) {
+    step(ticks) {
         if (!this._audioCtx) return;
 
-        // Convert CPU cycles to PSG internal ticks (1.2288 MHz / 8)
-        this._accum += cpuCycles * this._cpuToPsgRatio / CLOCK_DIV;
+        // Convert master clock periods to PSG internal ticks (1.2288 MHz / 8)
+        this._accum += ticks * this._tickToPsgRatio / CLOCK_DIV;
         const tps = this._ticksPerSample;
 
         let len = this._sampleLen;
@@ -345,7 +390,7 @@ export class PSG extends PSGCore {
                 grown.set(buf);
                 this._sampleBuf = buf = grown;
             }
-            buf[len++] = this._mix();
+            buf[len++] = this._coupling.next(this._mix());
         }
         this._sampleLen = len;
 
