@@ -1308,7 +1308,7 @@
         </ul>
 
         <h2>ライセンス</h2>
-        <p class="md-note" style="font-size:0.8em;">本ライセンスはWebM7自体の成果物（JavaScript, HTML, CSS のソースコードのほか、本プロジェクトが作成したドキュメント・図・アイコン・テクスチャ等を含みます）に適用されます。第三者に権利が帰属する要素（各社ブランドロゴなど）には適用されません。FM 音源の移植部（core/opn.js のファイル全体）は "FM Sound Generator" (fmgen) Copyright (C) by cisc 1998, 2003 の移植で、MIT License の対象ではなく、原典の利用条件だけが適用されます（原文は core/fmgen_readme.txt を同梱）。同梱の互換 ROM セット（<code>assets/altroms/</code>）は別配布物であり、その条件は同梱の <code>assets/altroms/LICENSE</code> に従います。適用範囲の区分は配布物の <code>LICENSE-MIT.md</code> の「ライセンスの案内」の表にあり、詳細はそれぞれ <code>LICENSE-MIT.md</code>（本プロジェクトの成果物と注記）・<code>LICENSE-fmgen.md</code>（FM 音源部）・<code>LICENSE-AltROMs.md</code>（互換 ROM セット）・<code>LICENSE-Shinonome.md</code>（漢字フォント素材）を参照してください。</p>
+        <p class="md-note" style="font-size:0.8em;">本ライセンスはWebM7自体の成果物（JavaScript, HTML, CSS のソースコードのほか、本プロジェクトが作成したドキュメント・図・アイコン・テクスチャ等を含みます）に適用されます。第三者に権利が帰属する要素（各社ブランドロゴなど）には適用されません。FM 音源の移植部（core/opn_fm.js のファイル全体）は ymfm（Copyright (c) 2021, Aaron Giles）の移植で、MIT License の対象ではなく、BSD 3-Clause License が適用されます（全文は <code>LICENSE-ymfm.md</code>）。同梱の互換 ROM セット（<code>assets/altroms/</code>）は別配布物であり、その条件は同梱の <code>assets/altroms/LICENSE</code> に従います。適用範囲の区分は配布物の <code>LICENSE-MIT.md</code> の「ライセンスの案内」の表にあり、詳細はそれぞれ <code>LICENSE-MIT.md</code>（本プロジェクトの成果物と注記）・<code>LICENSE-ymfm.md</code>（FM 音源部）・<code>LICENSE-AltROMs.md</code>（互換 ROM セット）・<code>LICENSE-Shinonome.md</code>（漢字フォント素材）を参照してください。</p>
 
         <pre style="background:#1a1a2e;padding:16px;border-radius:6px;font-size:0.78em;color:#c8c8d0;white-space:pre-wrap;line-height:1.5;margin:12px 0;">MIT License
 
@@ -2552,7 +2552,7 @@ for (const [filename, entry] of Object.entries(ROM_FILE_MAP)) {
 // 'user': 利用者の ROM ファイル (IndexedDB に保存) を使用。
 
 // ビルドスタンプ。
-const BUILD_STAMP = '20270101211914';
+const BUILD_STAMP = '20270101230332';
 
 const ALTROM_DIR = 'assets/altroms/';
 

@@ -52,7 +52,8 @@ core/               エンジン（ブラウザに依存しない中核）とブ
   cmt.js            カセットテープコントローラ（T77 / WAV の読み込み・保存）
   keyboard.js       キーボード入力（FM-7 ASCIIモード / FM77AV スキャンコードモード、カスタムリマップ対応）
   psg.js            PSG音源（AY-3-8910）のレジスタと波形生成
-  opn.js            OPN FM音源（YM2203: 3ch FM合成 + SSG + タイマー）
+  opn.js            OPN FM音源（YM2203）のレジスタ、タイマー、SSG との混合、出力のレートへの変換
+  opn_fm.js         OPN の FM 合成（3 チャンネル。ymfm の移植で、BSD 3-Clause License）
   exseries.js       FM77AV20 / FM77AV20EX / FM77AV40 / FM77AV40EX で増えるレジスタとメモリ（拡張 MMR、拡張サブシステム RAM、第 2 水準漢字 ROM ほか。FM77AV20 は第 2 水準漢字のポートだけ）
   inputports.js     マウスとジョイスティックの口（マウスセットのカード、OPN の I/O ポートとジョイスティック端子、ジョイスティック端子のマウス）
   scheduler.js      タイミング制御（デュアルCPU同期、イベントスケジューラ）
@@ -60,7 +61,6 @@ core/               エンジン（ブラウザに依存しない中核）とブ
   debug_expr.js     デバッガの条件式の評価
   disasm6809.js     MC6809 の逆アセンブラ
   isa_tables.generated.js  逆アセンブラの命令表（生成物）
-  fmgen_readme.txt  FM 音源の移植元の利用条件の原文
   [ブラウザ結合部: DOM / Canvas / Web Audio を扱う。index.html はここから FM7Browser を生成する]
   fm7_browser.js    FM7 をブラウザに結び付ける（キー・フォーカスイベント、描画ループ、ゲームパッド、BEEP、音声の開始）
   display_canvas.js Canvas への画面出力
@@ -107,4 +107,4 @@ core/               エンジン（ブラウザに依存しない中核）とブ
 
 [MIT License](LICENSE) © 2026 [7032](https://x.com/7032) / Naomitsu Tsugiiwa
 
-本ライセンスは WebM7 自体の成果物（ソースコードのほか、本プロジェクトが作成したドキュメント・図・アイコン・テクスチャ等を含みます）に適用されます。第三者に権利が帰属する要素（各社ブランドロゴなど）には適用されません。FM 音源の移植部（core/opn.js のファイル全体）は "FM Sound Generator" (fmgen) Copyright (C) by cisc 1998, 2003 の移植で、MIT License の対象ではなく、原典の利用条件だけが適用されます（原文は core/fmgen_readme.txt を同梱）。同梱の互換 ROM セット（`assets/altroms/`）の条件は同梱の `assets/altroms/LICENSE` に従います（漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md)）。詳細は [LICENSE-MIT.md](LICENSE-MIT.md)（「ライセンスの案内」の表と各 `LICENSE-*.md`） を参照してください。
+本ライセンスは WebM7 自体の成果物（ソースコードのほか、本プロジェクトが作成したドキュメント・図・アイコン・テクスチャ等を含みます）に適用されます。第三者に権利が帰属する要素（各社ブランドロゴなど）には適用されません。FM 音源の移植部（core/opn_fm.js のファイル全体）は ymfm（Copyright (c) 2021, Aaron Giles）の移植で、MIT License の対象ではなく、BSD 3-Clause License が適用されます（全文は [LICENSE-ymfm.md](LICENSE-ymfm.md)）。同梱の互換 ROM セット（`assets/altroms/`）の条件は同梱の `assets/altroms/LICENSE` に従います（漢字系 ROM の字形の扱いは [LICENSE-Shinonome.md](LICENSE-Shinonome.md)）。詳細は [LICENSE-MIT.md](LICENSE-MIT.md)（「ライセンスの案内」の表と各 `LICENSE-*.md`） を参照してください。
