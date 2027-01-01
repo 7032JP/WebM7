@@ -170,6 +170,6 @@
   <text x="322" y="568" font-family="sans-serif" font-size="13" fill="#8b949e" text-anchor="middle">―</text>
   <text x="362" y="568" font-family="sans-serif" font-size="13" fill="#1f2328">その機種では不要</text>
   <text x="30" y="600" font-family="sans-serif" font-size="12" fill="#57606a">ヘッドレス実行でも、選択した機種と起動モードに対応する ROM 一式を読み込んでください。</text>
-  <text x="30" y="618" font-family="sans-serif" font-size="12" fill="#57606a">同梱互換 ROM の BASIC は 7tbasic3.rom です。</text>
+  <text x="30" y="618" font-family="sans-serif" font-size="12" fill="#57606a">同梱互換 ROM の BASIC は 7tbasic3.rom です。同梱互換 ROM のイニシエータ ROM は機種別です（本文の表の下の注を参照）。</text>
   <text x="30" y="636" font-family="sans-serif" font-size="12" fill="#57606a">　サイズや読み込みメソッド名は本文の表を参照してください。ファイル名は一例です。</text>
 </svg>

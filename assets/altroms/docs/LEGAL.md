@@ -4,7 +4,7 @@
 
 ## 1. ライセンスと利用者の責任
 
-- 本プロジェクトの成果物は、第三者由来の字形（下記）を除き、すべて **MIT License**（[../LICENSE](../LICENSE)）で提供されます。無保証です。対象は、ソース公開の代替 ROM 12 種（boot_bas / boot_dos / subsys_c / initiate / initbase / initav1 / initex / subsys_a / subsys_b / subsyscg / extsub / 7tbasic3）とそのビルド済みバイナリ、ドキュメント、テスト資料、スクリプトです。
+- 本プロジェクトの成果物は、第三者由来の字形とそのライセンス文（下記）を除き、すべて **MIT License**（[../LICENSE](../LICENSE)）で提供されます。無保証です。対象は、ソース公開の代替 ROM 12 種（boot_bas / boot_dos / subsys_c / initiate / initbase / initav1 / initex / subsys_a / subsys_b / subsyscg / extsub / 7tbasic3）とそのビルド済みバイナリ、ドキュメント、テスト資料、スクリプトです。
 - データ ROM の生成スクリプト（`scripts/genkanji.py` / `scripts/gendicrom.py`）と、その生成物である `roms/dicrom.rom` も MIT License の対象です。
 - **`roms/kanji.rom` / `roms/kanji2.rom` は区分が異なります。** 配置規則の実装と変換スクリプト、および JIS 1〜8 区の 107 符号位置の字形は MIT License ですが、**それ以外の字形（グリフ）はパブリックドメインとして提供されている第三者のビットマップフォントに由来**します。由来とライセンスは [../LICENSE-FONT.md](../LICENSE-FONT.md) にあります。この 2 本を再配布される場合は `LICENSE-FONT.md` を添えてください。
 - ドキュメント・テスト資料・`.rom` ファイルを単独で転載・再配布する場合も `LICENSE` / `LICENSE-MIT.md` / `LICENSE-FONT.md` を添えてください。

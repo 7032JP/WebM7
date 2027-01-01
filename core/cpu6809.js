@@ -61,8 +61,9 @@ export const SYNC_LOOP = 1;   // SYNC: waiting for any interrupt line
 export const CWAI_LOOP = 2;   // CWAI: registers stacked, waiting for an interrupt
 
 // Base cycle counts. They exclude the cycles that depend on the operand: the
-// indexed postbyte, a taken long branch and the registers that PSH / PUL /
-// RTI move; the executing code adds those. 0 = no such instruction.
+// indexed postbyte, a taken long branch and the registers that PSH / PUL move;
+// the executing code adds those. RTI is listed with its short form (E = 0), and
+// the executing code sets the full count when E = 1. 0 = no such instruction.
 export const BASE_CYCLES = (() => {
     const page1 = new Array(256).fill(0);
     const page2 = new Array(256).fill(0);

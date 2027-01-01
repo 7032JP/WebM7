@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 406" width="880" height="406">
   <title>ディスク挿入から起動までの流れ。D77 を Drive 0 にセットし、起動モード BASIC または DOS で電源 ON</title>
   <defs>
     <marker id="ah" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse">
       <path d="M0,0 L8,4 L0,8 z" fill="#57606a"/>
     </marker>
   </defs>
-  <rect x="0" y="0" width="880" height="360" fill="#ffffff"/>
+  <rect x="0" y="0" width="880" height="406" fill="#ffffff"/>
   <text x="440" y="30" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2328" text-anchor="middle">ディスクから起動する流れ</text>
 
   <!-- Step 1 -->
@@ -39,7 +39,9 @@
   <text x="700" y="246" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Drv0 LED とトラック表示が動きます</text>
 
   <!-- 注意書き -->
-  <rect x="40" y="280" width="800" height="60" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="1.5"/>
-  <text x="440" y="305" font-family="sans-serif" font-size="13" font-weight="bold" fill="#bc4c00" text-anchor="middle">変更はブラウザ内に保持されます — PC へ保存するには Save で書き出す（Library は Commit してから Exp）</text>
-  <text x="440" y="327" font-family="sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">元のファイルを残す場合は別名で保存してください</text>
+  <rect x="40" y="280" width="800" height="106" rx="8" fill="#fff8c5" stroke="#bc4c00" stroke-width="1.5"/>
+  <text x="440" y="305" font-family="sans-serif" font-size="13" font-weight="bold" fill="#bc4c00" text-anchor="middle">書き込みは自動では保存されません — Save（Library は Commit）の前にページを閉じると失われます</text>
+  <text x="440" y="327" font-family="sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">PC のファイルや履歴から開いたディスクは、リセットや電源の入れ直しで読み直され、書き込みが失われることがあります</text>
+  <text x="440" y="349" font-family="sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">PC へ保存するには Save で書き出す（Library は Commit してから Exp）</text>
+  <text x="440" y="371" font-family="sans-serif" font-size="13" fill="#1f2328" text-anchor="middle">元のファイルを残す場合は別名で保存してください</text>
 </svg>

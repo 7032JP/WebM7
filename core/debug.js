@@ -44,7 +44,7 @@ import { CC_FLAGS, VECTOR_ADDRESSES } from './isa_tables.generated.js';
 export const THREAD_MAIN = 1;
 export const THREAD_SUB = 2;
 
-/** The registers getRegisters() returns and setRegisters() accepts, with their widths. */
+/** The registers the CPU holds, with their widths. D is A and B together and is handled apart. */
 const REGISTER_MASKS = { a: 0xFF, b: 0xFF, x: 0xFFFF, y: 0xFFFF, u: 0xFFFF, s: 0xFFFF, pc: 0xFFFF, dp: 0xFF, cc: 0xFF };
 /** Order the registers are listed in. */
 const REGISTER_ORDER = ['pc', 'a', 'b', 'd', 'x', 'y', 'u', 's', 'dp', 'cc'];
@@ -161,7 +161,12 @@ export class M7DebugSession {
         this.onStop = null;
         /** Called with (text, thread) for a log message of a breakpoint. */
         this.onOutput = null;
-        /** Called with no arguments when the machine runs again. */
+        /**
+         * Called with no arguments when the host has to run the machine on:
+         * by resume(), by restart() without stopOnEntry, and by a step over,
+         * a step out or a run to an address that has not stopped by the time
+         * it returns. stepIn() and reset() do not call it.
+         */
         this.onContinue = null;
         this._threads = [
             new ThreadState(THREAD_MAIN, 'Main CPU', fm7.mainCPU, (a) => fm7.peekMain(a), (a, v) => fm7.pokeMain(a, v)),
@@ -414,7 +419,8 @@ export class M7DebugSession {
 
     /**
      * Step over a call: when the next instruction calls a subroutine (or is
-     * a software interrupt), run until it comes back with S where it was;
+     * a software interrupt), run until it comes back to the next instruction with S at or above
+     * where it was;
      * otherwise step in. Returns the stop event, or null when the machine
      * is still running (the host keeps running it; onStop tells the stop).
      */
@@ -733,7 +739,7 @@ export class M7DebugSession {
 
     // ---- memory, code and expressions ---------------------------------------
 
-    /** Read memory as the CPU of the thread sees it now (the I/O areas read $FF). */
+    /** Read memory of the thread for a debugger, without side effects (see FM7.peekMain and peekSub for where it differs from a CPU read). */
     readMemory(addr, length, thread = THREAD_MAIN) {
         const t = this._thread(thread);
         const out = new Uint8Array(Math.max(0, length | 0));
@@ -741,7 +747,7 @@ export class M7DebugSession {
         return out;
     }
 
-    /** Write memory as the CPU of the thread would (bytes for the I/O areas are dropped). */
+    /** Write memory of the thread for a debugger, without side effects (see FM7.pokeMain and pokeSub for where it differs from a CPU write). */
     writeMemory(addr, bytes, thread = THREAD_MAIN) {
         const t = this._thread(thread);
         for (let k = 0; k < bytes.length; k++) t.poke((addr + k) & 0xFFFF, bytes[k]);

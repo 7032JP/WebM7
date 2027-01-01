@@ -160,8 +160,8 @@ export class FM7Browser extends FM7 {
             this._animFrameId = null;
         }
 
-        // Silence the buzzer while stopped; the next change of the buzzer
-        // state starts it again.
+        // Silence the buzzer while stopped. After a restart the tone comes
+        // back the next time the core evaluates the buzzer and finds it on.
         this._toneOff();
         this._buzzerSounding = false;
 

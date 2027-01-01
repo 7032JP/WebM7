@@ -115,7 +115,7 @@ cd test && node your_test.mjs
 | DOS ブート ROM | `loadBootROM()` | `boot_dos.rom` | 512 バイト | FM-7 系（Boot Mode: DOS で必須） |
 | BASIC ブート ROM | `loadBootBasROM()` | `boot_bas.rom` | 512 バイト | FM-7 系（Boot Mode: BASIC で必須） |
 | サブシステム ROM（旧サブモニタ） | `loadSubROM()` | `subsys_c.rom` | 約 10KB | 全機種（常に必須。サブ CPU 用） |
-| イニシエータ ROM | `loadInitiateROM()` | `initiate.rom` | 8KB | FM77AV 系（必須） |
+| イニシエータ ROM | `loadInitiateROM()` | `initiate.rom`（同梱互換 ROM は機種別。表の下の注を参照） | 8KB | FM77AV 系（必須） |
 | サブシステム ROM（新サブモニタ 640×200） | `loadSubROM_A()` | `subsys_a.rom` | 8KB | FM77AV 系（必須） |
 | サブシステム ROM（新サブモニタ 320×200） | `loadSubROM_B()` | `subsys_b.rom` | 8KB | FM77AV 系（必須） |
 | CG ROM | `loadCGROM()` | `subsyscg.rom` | 最大 8KB | FM77AV 系（必須） |
@@ -124,7 +124,9 @@ cd test && node your_test.mjs
 | 辞書 ROM | `loadDicromROM()` | `dicrom.rom` | 256KB | FM77AV40EX/SX（必須） |
 | 拡張サブ ROM | `loadExtSubROM()` | `extsub.rom` | 48KB | FM77AV40EX/SX（必須） |
 
-表の「必須」は、その機種の ROM 構成に含まれるという意味です。ブラウザの WebM7 の ROM Files パネルのバッジは、これとは別に、電源を入れるのに必要な ROM かどうか（無い ROM を同梱互換で補えるか）で区分しています。
+同梱互換 ROM のイニシエータ ROM は機種別です。FM77AV は `initav1.rom`、FM77AV20 は `initbase.rom`、FM77AV40 は `initiate.rom`、FM77AV20EX と FM77AV40EX/SX は `initex.rom` を `loadInitiateROM()` で読み込んでください（ブラウザの WebM7 が同梱互換 ROM を使うときと同じ割り当てです）。
+
+表の「必須」は、その機種の ROM 構成に含まれるという意味です。ブラウザの WebM7 の ROM Files パネルのバッジは区分が異なり、「必須」は電源を入れるのに必要な ROM、「本体搭載」は起動には必須でないものの機種の本体に載っている漢字 ROM、「任意」はそれ以外の ROM を表します。
 
 ![図: 機種と ROM のマトリクス](images/headless_03_rom_matrix.svg)
 
@@ -257,7 +259,7 @@ runFrames(300);
 
 ![図: フレーム実行ループのタイミングチャート](images/headless_06_frame_loop_timing.svg)
 
-`runFor(16667)` を繰り返すほど実機時間が進みます。60 フレームで実機の約 1 秒、300 フレームで約 5 秒ぶんです。
+`runFor(16667)` を繰り返すほどシミュレータ内の時間が進みます。60 フレームで実機の約 1 秒、300 フレームで約 5 秒ぶんです。
 
 ### 7.3 ディスク
 
@@ -280,13 +282,13 @@ fm7.fdc.selectDisk(driveNum, slotIndex);     // 連結された複数ディス�
 fm7.keyboard.queueText('LOAD"PROG"\n', { charGap: 2, lineGap: 12 });
 ```
 
-- `\n` は RETURN として扱われます
+- `\n` は RETURN、`\t` はタブとして扱われます（`\r` は無視します）。これら以外で積まれるのは ASCII の表示文字（空白〜`~`）だけで、かな・漢字などの文字は積まれません
 - `charGap` … 通常キー間の間隔（フレーム数。既定 2）
 - `lineGap` … RETURN 後の間隔（フレーム数。既定 12。BASIC が前の行を処理する時間を確保します）
 
 `queueText` はキューに文字を積みます。送出はスケジューラが自動で行うため、**テスト側は `scheduler.runFor(16667)` を繰り返し呼ぶだけ**でキーが順に送られます。
 
-前のキーが読み取られ、指定の間隔（`charGap` / `lineGap`）が経つまでは、次のキーを送りません。
+前のキーが読み取られ、指定の間隔（`charGap` / `lineGap`）が経つまでは、次のキーを送りません。キーをサブ CPU が受け取っているときは、サブ CPU がキーを読まない処理で忙しい間も、次のキーを待たせます。
 
 ![図: queueText 自動送出のタイミングチャート](images/headless_08_queuetext_timing.svg)
 

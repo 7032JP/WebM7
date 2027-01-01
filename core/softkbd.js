@@ -90,10 +90,11 @@ const LAYOUT = [
 ];
 
 // --- Portrait (tall phone) layout ---
-// Same key set as LAYOUT, but the cursor / edit cluster and the numeric
-// keypad are stacked BELOW the main typewriter block instead of sitting to
-// its right. This keeps the keyboard narrow (fits a portrait phone width) so
-// each key can be drawn larger. Widest rows are the main block = 15 columns.
+// Same key set as LAYOUT, but the cursor / edit keys (in the top rows of
+// LAYOUT) and the numeric keypad (to the right of its main block) are
+// stacked BELOW the main typewriter block. This keeps the keyboard narrow
+// (fits a portrait phone width) so each key can be drawn larger. Widest rows
+// are the main block = 15 columns.
 const PORTRAIT_LAYOUT = [
     // --- Function keys ---
     [K('BRK',BREAK_CODE,'break-key'),K('PF1','F1'),K('PF2','F2'),K('PF3','F3'),K('PF4','F4'),K('PF5','F5'),K('PF6','F6'),K('PF7','F7'),K('PF8','F8'),K('PF9','F9'),K('PF10','F10')],
@@ -289,7 +290,8 @@ class SoftKeyboard {
         if (ctrl) ctrl.classList.toggle('active', !!this._keyboard.ctrlHeld);
     }
 
-    // --- CG ROM composite glyph system (matches Keyboard panel exactly) ---
+    // --- CG ROM composite glyphs (same glyphs and positions as the Keyboard panel;
+    // the SHIFT and GRPH states are those of this keyboard's own keys) ---
 
     _refreshKeyLabels(force = false) {
         const shift = this._shiftHeld;

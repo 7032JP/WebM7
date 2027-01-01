@@ -14,13 +14,13 @@
 
   <rect x="60" y="96" width="340" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
   <text x="230" y="117" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="middle">1. BASIC を起動して Ready プロンプト</text>
-  <text x="230" y="137" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Boot Mode: BASIC</text>
+  <text x="230" y="137" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">起動モード: BASIC</text>
 
   <line x1="230" y1="146" x2="230" y2="166" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
 
   <rect x="60" y="170" width="340" height="50" rx="8" fill="#ddf4ff" stroke="#0969da"/>
   <text x="230" y="191" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1f2328" text-anchor="middle">2. .t77 / .wav をファイル選択でセット</text>
-  <text x="230" y="211" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">Library の ▶T から挿入も可</text>
+  <text x="230" y="211" font-family="sans-serif" font-size="12" fill="#57606a" text-anchor="middle">.t77 は Library の ▶T から挿入も可</text>
 
   <line x1="230" y1="220" x2="230" y2="240" stroke="#57606a" stroke-width="1.5" marker-end="url(#ah)"/>
 

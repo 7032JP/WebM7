@@ -28,6 +28,19 @@ const DISPLAY_MODE_320  = 1;  // 320x200, 4096 colors
 const DISPLAY_MODE_262K = 2;  // 320x200, 262,144 colors
 const DISPLAY_MODE_400  = 3;  // 640x400, 8 colors
 
+// Sub CPU view of VRAM, per display format:
+//   mask         size of one plane, inside which the offset wraps
+//   keep         address bits passed through unchanged (plane select)
+//   unit         bytes per offset step
+//   planeSelect  true: bank from $D42F and offset register 0; false: bank and offset register from AB
+//   direct       addresses from here on are used as they are, without the offset
+const CPU_VRAM_VIEW = Object.freeze({
+    [DISPLAY_MODE_640]:  Object.freeze({ mask: 0x3FFF, keep: 0xC000, unit: 1, planeSelect: false, direct: Infinity }),
+    [DISPLAY_MODE_320]:  Object.freeze({ mask: 0x1FFF, keep: 0xE000, unit: 1, planeSelect: false, direct: Infinity }),
+    [DISPLAY_MODE_262K]: Object.freeze({ mask: 0x1FFF, keep: 0xE000, unit: 1, planeSelect: true,  direct: Infinity }),
+    [DISPLAY_MODE_400]:  Object.freeze({ mask: 0x7FFF, keep: 0x0000, unit: 2, planeSelect: true,  direct: 0x8000 }),
+});
+
 // VRAM offset register: OA13-OA0, of which OA4-OA0 are gated by OA.
 const OFFSET_COARSE    = 0x3FE0;
 
@@ -150,7 +163,7 @@ export class Display {
         this.windowRegisters = new Uint8Array(8);
 
         // Multi-page register ($FD37, written by fm7.js).
-        // bits 2-0: CPU access to B/R/G disabled; bits 6-4: B/R/G hidden on screen.
+        // bits 2-0: CPU access to G/R/B disabled; bits 6-4: G/R/B hidden on screen.
         this.planeMaskBits = 0;
 
         // ---- Logic unit $D410-$D41E ----
@@ -353,29 +366,12 @@ export class Display {
      * is returned; the bank is left in this._hitBank.
      */
     _locate(a) {
-        switch (this.displayMode) {
-            case DISPLAY_MODE_400:
-                // $D42F picks the plane; offset counts 2 bytes per unit
-                this._hitBank = this.planeBank;
-                if (a >= 0x8000) return a;
-                return (a + this._effectiveOffset(0) * 2) & 0x7FFF;
-            case DISPLAY_MODE_262K:
-                // $D42F picks the bank; 8KB planes wrap like 320 mode
-                this._hitBank = this.planeBank;
-                return (a & 0xE000) | ((a + this._effectiveOffset(0)) & 0x1FFF);
-            case DISPLAY_MODE_320: {
-                // 8KB planes, OA13 unused
-                const b = this.cpuPage;
-                this._hitBank = b;
-                return (a & 0xE000) | ((a + this._effectiveOffset(b)) & 0x1FFF);
-            }
-            default: {
-                // 16KB planes
-                const b = this.cpuPage;
-                this._hitBank = b;
-                return (a & 0xC000) | ((a + this._effectiveOffset(b)) & 0x3FFF);
-            }
-        }
+        const v = CPU_VRAM_VIEW[this.displayMode] ?? CPU_VRAM_VIEW[DISPLAY_MODE_640];
+        const b = v.planeSelect ? this.planeBank : this.cpuPage;
+        this._hitBank = b;
+        if (a >= v.direct) return a;
+        const offset = this._effectiveOffset(v.planeSelect ? 0 : b) * v.unit;
+        return (a & v.keep) | ((a + offset) & v.mask);
     }
 
     /** Color plane (0 = B, 1 = R, 2 = G) addressed by a CPU access, for the $FD37 access mask. */
@@ -428,7 +424,7 @@ export class Display {
     }
 
     /**
-     * $FD37 bits 2-0 close plane B, R, G to the CPU side: a closed plane reads "FF" and its data cannot be changed.
+     * $FD37 bits 2-0 close plane G, R, B to the CPU side: a closed plane reads "FF" and its data cannot be changed.
      */
     _planeClosed(plane) {
         return ((this.planeMaskBits >> plane) & 1) !== 0;
@@ -595,10 +591,9 @@ export class Display {
         const dx = Math.abs(tx - x), dy = Math.abs(ty - y);
         const sx = tx >= x ? 1 : -1, sy = ty >= y ? 1 : -1;
         let err = dx - dy;
-        // The line engine steps through every position of the line and runs
-        // the logic unit there; the line style only decides whether the dot
-        // is written. Each step takes one VRAM
-        // cycle of BUSY time.
+        // The line engine steps through every position of the line. The
+        // logic unit runs only where the line style bit is 1 and the dot is
+        // on the screen. Each step takes one VRAM cycle of BUSY time.
         let busyUs = 0;
         let dots = 0;
         for (;;) {
@@ -896,7 +891,7 @@ export class Display {
      * Render the visible screen into the current frame (see `frameSink`).
      * Only the dirty bands are converted unless `force` is set; each written
      * rectangle is handed to the sink through present().
-     * @param {boolean} [force] - redraw the whole frame (ignored while the CRT is off)
+     * @param {boolean} [force] - redraw the whole frame (ignored while the CRT is off or $D433 holds the picture)
      */
     render(force = false) {
         if (!this.crtOn) {

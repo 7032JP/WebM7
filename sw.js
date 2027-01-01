@@ -4,9 +4,10 @@
 // WebM7 Service Worker — PWA オフライン対応 (GitHub Pages 単体動作)
 //   全パス相対。SW の置かれたディレクトリがスコープになるため、project pages の
 //   サブパス公開でも独自ドメインのルート公開でも同じく動く。
-//   オフライン起動に必要な資源をキャッシュし、取得できないときはキャッシュで応答する。
+//   オフライン起動に必要な資源をキャッシュする。ページ・エンジン・同梱 ROM はネットを
+//   優先し、取得できないときはキャッシュで応答する。それ以外はキャッシュを優先する。
 // =============================================================================
-const CACHE = 'webm7-20261210164641';
+const CACHE = 'webm7-20270101211914';
 
 // 同じオリジンに複数の WebM7 が置かれても衝突しないよう、配置先ごとにキャッシュを管理する。
 const CACHE_PREFIX = 'webm7-';
@@ -79,7 +80,7 @@ const SHELL = [
   './assets/altroms/kanji2.rom',
   './assets/altroms/dicrom.rom',
   // ROM 本体の動作には不要だが、ROM を配る以上その権利表示も同じ配布物として
-  // オフラインでたどれるようにする (LICENSE と同じ扱い。計 40KB 程度)
+  // オフラインでたどれるようにする
   './assets/altroms/LICENSE',
   './assets/altroms/LICENSE-MIT.md',
   './assets/altroms/LICENSE-FONT.md',
